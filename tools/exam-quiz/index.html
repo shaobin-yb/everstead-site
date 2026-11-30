@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期货从业 · 刷题台</title>
+<style>
+  :root{
+    --bg:#0b1622; --panel:#122436; --panel2:#0f1f30; --line:#1e3a52;
+    --text:#e6f1f8; --muted:#8aa8bf; --cyan:#22d3ee;
+    --green:#34d399; --red:#f87171; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text); min-height:100vh;
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex; justify-content:center; padding:24px 16px 60px;
+  }
+  .wrap{width:100%;max-width:760px}
+  header{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  h1{font-size:22px;letter-spacing:1px}
+  .sub{color:var(--muted);font-size:13px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{
+    padding:8px 16px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);cursor:pointer;font-size:14px;
+    transition:all .15s;
+  }
+  .tab:hover{border-color:var(--cyan);color:var(--text)}
+  .tab.on{background:var(--cyan);color:#06222b;border-color:var(--cyan);font-weight:600}
+  .stats{
+    display:flex;gap:18px;padding:12px 16px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;margin-bottom:14px;
+    font-size:13px;color:var(--muted);flex-wrap:wrap;
+  }
+  .stats b{color:var(--cyan);font-size:15px;margin-right:2px}
+  .stats .ok b{color:var(--green)}
+  .stats .bad b{color:var(--red)}
+  .modes{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .btn{
+    padding:9px 16px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);cursor:pointer;font-size:14px;
+    transition:all .15s;
+  }
+  .btn:hover{border-color:var(--cyan)}
+  .btn.primary{background:var(--cyan);color:#06222b;border-color:var(--cyan);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{
+    padding:9px 12px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-size:14px;max-width:300px;
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 18px;min-height:300px;display:flex;flex-direction:column;
+  }
+  .qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:14px}
+  .qtext{font-size:17px;line-height:1.65;margin-bottom:18px;white-space:pre-wrap}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+    cursor:pointer;font-size:15px;line-height:1.5;transition:all .12s;
+  }
+  .opt:hover{border-color:var(--cyan)}
+  .opt .k{
+    flex:0 0 24px;height:24px;border-radius:6px;background:var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600;color:var(--muted);
+  }
+  .opt.sel{border-color:var(--cyan)}
+  .opt.right{border-color:var(--green);background:rgba(52,211,153,.1)}
+  .opt.right .k{background:var(--green);color:#06281c}
+  .opt.wrong{border-color:var(--red);background:rgba(248,113,113,.1)}
+  .opt.wrong .k{background:var(--red);color:#2b0c0c}
+  .opt.locked{cursor:default}
+  .exp{
+    margin-top:16px;padding:14px 16px;border-left:3px solid var(--cyan);
+    background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;
+    font-size:14px;line-height:1.7;color:var(--text);display:none;
+  }
+  .exp.show{display:block}
+  .exp .tag{color:var(--cyan);font-weight:600;margin-right:6px}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:18px;gap:10px}
+  .hint{color:var(--muted);font-size:12px}
+  .empty{color:var(--muted);text-align:center;padding:60px 0;font-size:14px;line-height:2}
+  .done{text-align:center;padding:30px 0}
+  .done .big{font-size:40px;margin-bottom:10px}
+  .done p{color:var(--muted);font-size:14px;line-height:1.9}
+  .done .score{color:var(--cyan);font-size:22px;font-weight:700;margin:8px 0}
+  @media(max-width:520px){
+    body{padding:14px 10px 40px}
+    .qtext{font-size:16px}
+    .card{padding:16px}
+  }
+</style>
+<script>
+var _hmt=_hmt||[];
+(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?1d958a32a6588643ee6e67da344c7693";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();
+</script>
+</head>
+<body>
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-tag">PRIVATE · 学习工具</div>
+    <div class="gate-h1">期货从业 · 刷题台</div>
+    <p>输入密码进入</p>
+    <input type="password" id="gatePw" maxlength="16" autocomplete="off" placeholder="••••••">
+    <button id="gateBtn">进 入</button>
+    <div id="gateErr"></div>
+  </div>
+</div>
+<style>
+#gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,12,20,.96);backdrop-filter:blur(8px);padding:24px}
+#gate .gate-box{width:min(340px,92vw);background:#122436;border:1px solid #1e3a52;border-radius:14px;
+  padding:32px 28px 26px;text-align:center}
+#gate .gate-tag{font-size:10px;letter-spacing:4px;color:#8aa8bf;margin-bottom:14px}
+#gate .gate-h1{font-size:19px;color:#e6f1f8;margin-bottom:8px}
+#gate p{font-size:12px;letter-spacing:2px;color:#8aa8bf;margin-bottom:18px}
+#gate input{width:100%;padding:11px 14px;font-size:16px;letter-spacing:.3em;text-align:center;
+  background:#0b1622;border:1px solid #1e3a52;border-radius:8px;color:#e6f1f8;outline:none}
+#gate input:focus{border-color:#22d3ee}
+#gate button{width:100%;margin-top:12px;padding:11px;font-size:14px;font-weight:700;letter-spacing:4px;
+  text-indent:4px;border:0;border-radius:8px;cursor:pointer;color:#06222b;background:#22d3ee}
+#gate button:hover{filter:brightness(1.1)}
+#gateErr{height:16px;margin-top:10px;font-size:12px;color:#f87171}
+</style>
+<script>
+(function(){
+  var gate = document.getElementById('gate');
+  if(!gate) return;
+  if(location.protocol === 'file:' || sessionStorage.getItem('exam_gate_ok') === '1'){
+    gate.remove(); return;
+  }
+  function tryPw(){
+    var v = document.getElementById('gatePw').value.trim();
+    if(v === 'yuebing'){ sessionStorage.setItem('exam_gate_ok','1'); gate.remove(); }
+    else { document.getElementById('gateErr').textContent = '密码不对'; }
+  }
+  document.getElementById('gateBtn').onclick = tryPw;
+  document.getElementById('gatePw').addEventListener('keydown', function(e){ if(e.key==='Enter') tryPw(); });
+  setTimeout(function(){ document.getElementById('gatePw').focus(); }, 100);
+})();
+</script>
+
+<div class="wrap">
+  <header>
+    <h1>期货从业 · 刷题台</h1>
+    <span class="sub">自编练习题 · 非官方真题 · 以教材为准</span>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="stats">
+    <span>今日 <b id="stToday">0</b>/20 题</span>
+    <span class="ok">正确率 <b id="stRate">-</b></span>
+    <span class="bad">错题 <b id="stWrong">0</b></span>
+    <span>累计 <b id="stTotal">0</b> 题</span>
+  </div>
+
+  <div class="modes">
+    <button class="btn primary" id="btnDaily">今日 20 题</button>
+    <button class="btn" id="btnWrong">错题重做</button>
+    <select id="selChapter"><option value="">章节练习…</option></select>
+  </div>
+
+  <div class="card" id="card">
+    <div class="empty">
+      选个模式开始刷题<br>
+      <span style="font-size:12px">每日 20 题 · 章节练习 · 错题重做</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// 期货基础知识 · 自编练习题（按 2026 版 13 章大纲）
+// 说明：题目为按大纲编写的练习用题，非官方真题；以官方教材为准。
+window.EXAM_DATA = window.EXAM_DATA || { subjects: [] };
+window.EXAM_DATA.subjects.push({
+  id: 'fut_basic',
+  name: '期货基础知识',
+  chapters: [
+    { id: 1, name: '第1章 期货及衍生品概述' },
+    { id: 2, name: '第2章 期货市场组织结构' },
+    { id: 3, name: '第3章 期货合约与期货交易制度' },
+    { id: 4, name: '第4章 套期保值' },
+    { id: 5, name: '第5章 投机与套利' },
+    { id: 6, name: '第6章 利率期货' },
+    { id: 7, name: '第7章 外汇期货' },
+    { id: 8, name: '第8章 股指期货' },
+    { id: 9, name: '第9章 期权' },
+    { id: 10, name: '第10章 远期合约' },
+    { id: 11, name: '第11章 互换' },
+    { id: 12, name: '第12章 期货及衍生品价格分析' },
+    { id: 13, name: '第13章 期货市场监管与风险控制' }
+  ],
+  questions: [
+    // ── 第1章 期货及衍生品概述 ──
+    { id: 'fb-1-01', ch: 1, q: '下列关于期货合约与远期合约区别的说法，正确的是？',
+      opts: ['期货合约由交易双方协商确定条款，远期合约标准化',
+             '期货合约在交易所内交易，远期合约通常在场外市场交易',
+             '期货合约没有信用风险，远期合约不存在违约可能',
+             '期货合约只能实物交割，远期合约只能现金结算'],
+      ans: 1, exp: '期货合约标准化、场内交易；远期合约非标准化、场外交易。考点：期货与远期的区别。' },
+    { id: 'fb-1-02', ch: 1, q: '下列不属于衍生品基本类型的是？',
+      opts: ['远期', '期货', '期权', '股票'],
+      ans: 3, exp: '衍生品四大基本类型：远期、期货、期权、互换。股票是基础资产（现货），不是衍生品。' },
+    { id: 'fb-1-03', ch: 1, q: '期货市场最基本的功能是？',
+      opts: ['价格发现和风险管理', '融资和投资', '资源配置和收入分配', '套利和投机'],
+      ans: 0, exp: '期货市场的两大基本功能：价格发现与风险管理（套期保值）。投机和套利是派生功能。' },
+    { id: 'fb-1-04', ch: 1, q: '期货交易实行保证金制度，其直接作用是？',
+      opts: ['降低交易所运营成本', '以少量资金控制较大价值合约，具有杠杆效应',
+             '保证实物交割顺利进行', '限制投机者参与'],
+      ans: 1, exp: '保证金制度使交易者以合约价值一定比例的资金入市，形成杠杆效应，同时是履约担保。' },
+    { id: 'fb-1-05', ch: 1, q: '关于场外衍生品市场，说法正确的是？',
+      opts: ['合约标准化，流动性好', '由交易所统一清算，无信用风险',
+             '合约非标准化，存在交易对手信用风险', '信息披露完全公开透明'],
+      ans: 2, exp: '场外市场合约非标准化、一对一协商，透明度低，主要风险是交易对手信用风险。' },
+
+    // ── 第2章 期货市场组织结构 ──
+    { id: 'fb-2-01', ch: 2, q: '期货交易所的主要职能不包括？',
+      opts: ['提供交易场所和设施', '组织并监督期货交易、结算和交割', '为客户提供融资服务', '制定交易规则'],
+      ans: 2, exp: '交易所不直接为客户提供融资。职能：提供场所、组织交易、制定规则、监督管理。' },
+    { id: 'fb-2-02', ch: 2, q: '期货结算机构的核心职能是？',
+      opts: ['组织实物交割', '担保交易履约，进行结算', '监管期货公司经营', '提供行情信息'],
+      ans: 1, exp: '结算机构作为所有交易的中央对手方，担保履约、办理结算，是市场安全的核心。' },
+    { id: 'fb-2-03', ch: 2, q: '期货公司可以开展的业务不包括？',
+      opts: ['期货经纪业务', '期货投资咨询业务', '资产管理业务', '吸收公众存款'],
+      ans: 3, exp: '期货公司不得吸收存款、发放贷款，那是银行业务。可开展经纪、咨询、资管及风险管理子公司业务。' },
+    { id: 'fb-2-04', ch: 2, q: '按交易目的划分，期货交易者可分为？',
+      opts: ['套期保值者、投机者、套利者', '个人投资者、机构投资者', '多头、空头', '会员、客户'],
+      ans: 0, exp: '按交易目的分三类：套期保值者（转移风险）、投机者（承担风险）、套利者（赚价差）。' },
+    { id: 'fb-2-05', ch: 2, q: '中国期货市场监控中心的主要职责是？',
+      opts: ['组织期货交易', '对期货市场运行进行监测监控，防范系统性风险', '制定期货法律法规', '审批期货公司设立'],
+      ans: 1, exp: '监控中心负责期货市场运行的监测监控、数据统计和风险预警，不组织交易。' },
+
+    // ── 第3章 期货合约与期货交易制度 ──
+    { id: 'fb-3-01', ch: 3, q: '期货合约的要素不包括？',
+      opts: ['交易单位（合约规模）', '最小变动价位', '交割月份和交割方式', '投资者的风险偏好等级'],
+      ans: 3, exp: '合约要素由交易所统一规定：标的、交易单位、报价单位、最小变动价位、涨跌停板、交割月份等。' },
+    { id: 'fb-3-02', ch: 3, q: '结算准备金是？',
+      opts: ['客户为每一笔交易缴纳的保证金', '会员在交易所专用结算账户中预先准备的资金，用于结算和履约保证', '期货公司的注册资本', '交割时支付的货款'],
+      ans: 1, exp: '结算准备金是会员预先存入结算账户的备用资金；交易保证金才是持仓占用的部分。' },
+    { id: 'fb-3-03', ch: 3, q: '当日无负债结算制度又称？',
+      opts: ['逐日盯市制度', '保证金制度', '涨跌停板制度', '大户报告制度'],
+      ans: 0, exp: '当日无负债结算（逐日盯市）：每日收市后按结算价计算盈亏并划转，保证账户不留累积负债。' },
+    { id: 'fb-3-04', ch: 3, q: '会员或客户保证金不足且未在规定时间内补足时，交易所或期货公司可以？',
+      opts: ['继续允许其开新仓', '对其持仓强行平仓', '免除其债务', '自动追加保证金'],
+      ans: 1, exp: '保证金不足且逾期未补 → 强行平仓。这是风险控制的关键环节。' },
+    { id: 'fb-3-05', ch: 3, q: '涨跌停板制度的作用是？',
+      opts: ['限制当日价格波动幅度，控制市场风险', '保证实物交割', '提高市场流动性', '提高保证金水平'],
+      ans: 0, exp: '涨跌停板限制单日价格最大波动，防范极端行情下的风险扩散。' },
+
+    // ── 第4章 套期保值 ──
+    { id: 'fb-4-01', ch: 4, q: '某面粉厂预计 3 个月后采购小麦，担心价格上涨，应采用的套保方式是？',
+      opts: ['卖出套期保值', '买入套期保值', '跨期套利', '期现套利'],
+      ans: 1, exp: '未来要买入现货、怕涨 → 买入套保（先在期货市场买，锁定采购成本）。' },
+    { id: 'fb-4-02', ch: 4, q: '某农场持有大量玉米库存，担心价格下跌，应？',
+      opts: ['买入套期保值', '卖出套期保值', '买入看涨期权', '做多股指期货'],
+      ans: 1, exp: '持有现货、怕跌 → 卖出套保（卖出期货，用期货盈利对冲现货贬值）。' },
+    { id: 'fb-4-03', ch: 4, q: '基差的定义是？',
+      opts: ['期货价格 − 现货价格', '现货价格 − 期货价格', '近月合约价格 − 远月合约价格', '买入价 − 卖出价'],
+      ans: 1, exp: '基差 = 现货价格 − 期货价格。基差的变化决定套期保值的最终效果。' },
+    { id: 'fb-4-04', ch: 4, q: '基差走强时，对卖出套期保值者？',
+      opts: ['有利', '不利', '没有影响', '无法判断'],
+      ans: 0, exp: '卖出套保的盈亏≈基差变化：基差走强（变大）盈利，走弱（变小）亏损。买入套保相反。' },
+    { id: 'fb-4-05', ch: 4, q: '交叉套期保值是指？',
+      opts: ['同时在两家交易所套保', '用与现货相关但不同的期货合约进行套保', '同时买入和卖出', '跨品种套利'],
+      ans: 1, exp: '现货没有对应期货合约时，用价格相关性高的其他品种合约套保，即交叉套保，存在基差风险。' },
+
+    // ── 第5章 投机与套利 ──
+    { id: 'fb-5-01', ch: 5, q: '期货投机交易的作用不包括？',
+      opts: ['承担套保者转移的价格风险', '提高市场流动性', '促进价格发现', '消除市场风险'],
+      ans: 3, exp: '投机者承担并分散风险，但不能"消除"风险；风险总量不会因投机消失。' },
+    { id: 'fb-5-02', ch: 5, q: '跨期套利是指？',
+      opts: ['同一品种不同交割月份合约之间的套利', '不同品种之间的套利', '不同交易所之间的套利', '现货与期货之间的套利'],
+      ans: 0, exp: '跨期套利：同品种、不同月份合约的价差交易。跨品种、跨市、期现是另外三类。' },
+    { id: 'fb-5-03', ch: 5, q: '买入近期合约、卖出远期合约的跨期套利，通常称为？',
+      opts: ['牛市套利', '熊市套利', '蝶式套利', '跨品种套利'],
+      ans: 0, exp: '买近卖远 = 牛市套利（预期近月相对走强）；卖近买远 = 熊市套利。' },
+    { id: 'fb-5-04', ch: 5, q: '跨市套利面临的特有风险主要是？',
+      opts: ['纯粹的价格风险', '汇率风险和运输成本变化', '交割违约风险', '保证金不足风险'],
+      ans: 1, exp: '跨市套利涉及不同市场，汇率波动、运费和关税变化会侵蚀价差收益，是特有风险。' },
+    { id: 'fb-5-05', ch: 5, q: '蝶式套利涉及几个合约？',
+      opts: ['2 个', '3 个', '4 个', '1 个'],
+      ans: 1, exp: '蝶式套利由三个不同月份合约组成（买两头卖中间，或相反），本质是两个跨期套利的组合。' },
+
+    // ── 第6章 利率期货 ──
+    { id: 'fb-6-01', ch: 6, q: '中金所 5 年期国债期货合约的标的是？',
+      opts: ['面值 100 万元、票面利率 3% 的名义中期国债', '市场上任意实际发行的国债', '面值 10 万元的国债', '企业债券'],
+      ans: 0, exp: '国债期货标的是名义标准券（面值100万元、票面3%），实际交割用一篮子可交割国债。' },
+    { id: 'fb-6-02', ch: 6, q: '国债期货的转换因子用于？',
+      opts: ['计算交易保证金', '将可交割国债价格换算为标准券价格', '计算交易手续费', '确定交割地点'],
+      ans: 1, exp: '转换因子把不同票面利率的可交割券折算为标准券，保证交割公平。' },
+    { id: 'fb-6-03', ch: 6, q: 'CTD 是指？',
+      opts: ['最便宜可交割债券', '最贵可交割债券', '最新发行的债券', '流动性最好的债券'],
+      ans: 0, exp: 'CTD（Cheapest To Deliver）= 最便宜可交割债券，卖方选它交割成本最低，主导期货价格。' },
+    { id: 'fb-6-04', ch: 6, q: '预期利率上升时，持有债券的套保者应？',
+      opts: ['买入利率期货', '卖出利率期货', '持有不动', '买入更多国债现货'],
+      ans: 1, exp: '利率上升 → 债券价格下跌。卖出利率期货，期货端盈利可对冲现货贬值。' },
+    { id: 'fb-6-05', ch: 6, q: '久期越长的债券，利率变动对其价格的影响？',
+      opts: ['越小', '越大', '没有影响', '方向不确定'],
+      ans: 1, exp: '久期衡量价格对利率的敏感度，久期越长，利率变动引起的价格波动越大。' },
+
+    // ── 第7章 外汇期货 ──
+    { id: 'fb-7-01', ch: 7, q: '直接标价法是指？',
+      opts: ['以一定单位外币折算成本币', '以一定单位本币折算成外币', '以美元标价所有货币', '以黄金标价货币'],
+      ans: 0, exp: '直接标价法：1 单位外币 = X 本币（如 1 美元 ≈ 7.2 人民币）。我国采用直接标价法。' },
+    { id: 'fb-7-02', ch: 7, q: '我国外汇市场采用的标价方法是？',
+      opts: ['直接标价法', '间接标价法', '美元标价法', '混合标价法'],
+      ans: 0, exp: '我国人民币汇率采用直接标价法。英、美等国对部分货币用间接标价法。' },
+    { id: 'fb-7-03', ch: 7, q: '某出口商 3 个月后将收到美元货款，担心美元贬值，应？',
+      opts: ['买入美元期货', '卖出美元期货', '买入人民币期货', '不做任何处理'],
+      ans: 1, exp: '未来收到美元、怕美元跌 → 卖出美元期货（或远期），锁定结汇汇率。' },
+    { id: 'fb-7-04', ch: 7, q: '利率平价理论认为？',
+      opts: ['高利率货币远期升水', '高利率货币远期贴水', '利率与汇率无关', '汇率只由购买力决定'],
+      ans: 1, exp: '利率平价：两国利差会被远期汇率变动抵消，高利率货币远期贴水。考点：汇率决定理论。' },
+    { id: 'fb-7-05', ch: 7, q: '外汇期货与外汇远期的区别是？',
+      opts: ['外汇期货标准化、场内交易；外汇远期非标准化、场外交易', '外汇期货不收取保证金', '外汇远期必须实物交割', '两者完全相同'],
+      ans: 0, exp: '外汇期货在交易所标准化交易、每日结算；外汇远期场外一对一，条款可定制但流动性差。' },
+
+    // ── 第8章 股指期货 ──
+    { id: 'fb-8-01', ch: 8, q: '沪深 300 股指期货（IF）的合约乘数是？',
+      opts: ['100 元/点', '200 元/点', '300 元/点', '500 元/点'],
+      ans: 2, exp: 'IF 合约乘数 300 元/点（IH 上证50 是 300，IC 中证500 是 200，IM 中证1000 是 200）。' },
+    { id: 'fb-8-02', ch: 8, q: '股指期货套期保值中，确定合约数量的关键参数是？',
+      opts: ['股票组合的 β 值', '股票的市盈率', '股票的股息率', '股票的市净率'],
+      ans: 0, exp: '套保合约数 = 组合市值×β ÷（期货价格×合约乘数），β 衡量组合相对指数的波动敏感度。' },
+    { id: 'fb-8-03', ch: 8, q: '股指期货采用的交割方式是？',
+      opts: ['实物交割', '现金交割', '混合交割', '期权交割'],
+      ans: 1, exp: '股指期货无法实物交割一篮子股票，采用现金交割，按最后结算价差额划转。' },
+    { id: 'fb-8-04', ch: 8, q: '期现套利是指？',
+      opts: ['利用股指期货与现货指数之间的价差套利', '利用不同月份合约之间的价差套利', '利用不同品种之间的价差套利', '利用两个交易所之间的价差套利'],
+      ans: 0, exp: '期现套利：期货与现货（或 ETF）价差偏离无套利区间时，同时买卖两边赚取回归收益。' },
+    { id: 'fb-8-05', ch: 8, q: '当股指期货价格高于无套利区间上界时，套利者通常？',
+      opts: ['买入期货、卖出现货', '卖出期货、买入现货（或 ETF）', '同时买入期货和现货', '同时卖出期货和现货'],
+      ans: 1, exp: '期货高估 → 卖期货、买现货，待价差回归获利。低于下界则相反。' },
+
+    // ── 第9章 期权 ──
+    { id: 'fb-9-01', ch: 9, q: '买入看涨期权的买方享有的权利是？',
+      opts: ['按行权价买入标的资产', '按行权价卖出标的资产', '必须买入标的资产', '获得固定收益'],
+      ans: 0, exp: '看涨期权（Call）买方有权按行权价买入标的；卖方有履约义务。买方支付权利金。' },
+    { id: 'fb-9-02', ch: 9, q: '看涨期权处于实值状态是指？',
+      opts: ['标的资产价格高于行权价', '标的资产价格低于行权价', '标的资产价格等于行权价', '期权价格为零'],
+      ans: 0, exp: '看涨期权：标的价 > 行权价 = 实值；相等 = 平值；低于 = 虚值。看跌期权相反。' },
+    { id: 'fb-9-03', ch: 9, q: '期权的时间价值随到期日临近通常？',
+      opts: ['增加', '递减', '保持不变', '先减后增'],
+      ans: 1, exp: '时间价值随剩余期限缩短而衰减，到期时归零，只剩内在价值。' },
+    { id: 'fb-9-04', ch: 9, q: '期权卖方的主要风险是？',
+      opts: ['损失全部权利金', '潜在损失可能很大，需缴纳保证金', '没有风险', '最多损失保证金'],
+      ans: 1, exp: '卖方收取权利金但承担履约义务，标的向不利方向大幅变动时损失可能远超权利金，故需保证金。' },
+    { id: 'fb-9-05', ch: 9, q: 'Delta 衡量的是？',
+      opts: ['期权价格对标的资产价格变动的敏感度', '期权价格对时间的敏感度', '期权价格对波动率的敏感度', '期权的内在价值'],
+      ans: 0, exp: 'Delta = 期权价格变化 ÷ 标的价格变化。Theta 对时间，Vega 对波动率，Rho 对利率。' },
+
+    // ── 第10章 远期合约 ──
+    { id: 'fb-10-01', ch: 10, q: '远期合约的主要特点是？',
+      opts: ['标准化、场内交易', '非标准化、场外交易、存在信用风险', '每日无负债结算', '必须缴纳保证金'],
+      ans: 1, exp: '远期合约场外一对一签订，条款可定制，无每日结算和保证金制度，信用风险突出。' },
+    { id: 'fb-10-02', ch: 10, q: '远期利率协议（FRA）用于管理？',
+      opts: ['汇率风险', '利率风险', '商品价格风险', '股票价格风险'],
+      ans: 1, exp: 'FRA 是双方约定未来某期间按固定利率与参考利率差额结算的协议，用于锁定利率。' },
+    { id: 'fb-10-03', ch: 10, q: '外汇远期合约的交割方式通常是？',
+      opts: ['只能现金交割', '只能实物交割', '按合约约定，可全额交割或差额交割', '由交易所统一交割'],
+      ans: 2, exp: '外汇远期可选择全额交割（实际换汇）或差额交割（只结算差价），由双方约定。' },
+    { id: 'fb-10-04', ch: 10, q: '远期价格与现货价格的关系是？',
+      opts: ['两者完全无关', '远期价格由现货价格和持有成本（资金成本、仓储费等）决定', '远期价格总是高于现货价格', '远期价格总是低于现货价格'],
+      ans: 1, exp: '持有成本模型：远期价格 ≈ 现货价格 + 持有成本 − 持有收益。' },
+    { id: 'fb-10-05', ch: 10, q: '与期货相比，远期合约的流动性？',
+      opts: ['更好', '较差', '相同', '无法比较'],
+      ans: 1, exp: '远期合约非标准化、一对一，难以转让，流动性远低于标准化的期货合约。' },
+
+    // ── 第11章 互换 ──
+    { id: 'fb-11-01', ch: 11, q: '利率互换是指？',
+      opts: ['交换本金', '交换固定利率与浮动利率的利息流', '交换不同货币的本金', '交换股票组合'],
+      ans: 1, exp: '利率互换同种货币下交换利息流（固定 vs 浮动），通常不交换本金。' },
+    { id: 'fb-11-02', ch: 11, q: '货币互换涉及？',
+      opts: ['仅交换利息', '不同货币本金及利息的交换', '仅交换本金', '商品所有权的交换'],
+      ans: 1, exp: '货币互换期初交换不同货币本金，期间交换利息，期末换回本金。' },
+    { id: 'fb-11-03', ch: 11, q: '互换交易的主要用途是？',
+      opts: ['纯粹投机获利', '管理利率/汇率风险，降低融资成本', '实物交割', '提高杠杆倍数'],
+      ans: 1, exp: '互换用于匹配资产负债的利率/币种结构、降低融资成本、管理风险。' },
+    { id: 'fb-11-04', ch: 11, q: '互换合约的信用风险主要来自？',
+      opts: ['交易所', '交易对手违约', '中央清算所', '监管机构'],
+      ans: 1, exp: '互换多为场外交易，一方违约时另一方可能受损。中央对手方清算可降低该风险。' },
+    { id: 'fb-11-05', ch: 11, q: '利率互换中，支付固定利率、收取浮动利率的一方，在市场利率上升时？',
+      opts: ['受益', '受损', '没有影响', '无法判断'],
+      ans: 0, exp: '利率上升 → 收取的浮动利息增加，支付的固定利息不变 → 净收益改善。' },
+
+    // ── 第12章 价格分析 ──
+    { id: 'fb-12-01', ch: 12, q: '基本面分析主要研究？',
+      opts: ['历史价格走势', '供求关系及其影响因素', '成交量变化', '技术指标信号'],
+      ans: 1, exp: '基本面分析从供给、需求、库存、宏观政策等角度判断价格趋势。' },
+    { id: 'fb-12-02', ch: 12, q: '技术分析的三大假设不包括？',
+      opts: ['市场行为包容消化一切', '价格以趋势方式演变', '历史会重演', '市场完全有效'],
+      ans: 3, exp: '技术分析三大假设：市场行为包容一切、价格沿趋势变动、历史会重演。有效市场假说是其对立面。' },
+    { id: 'fb-12-03', ch: 12, q: '持仓量增加、价格上涨，通常表明？',
+      opts: ['多头力量增强，上涨趋势可能延续', '趋势即将反转', '市场方向不明', '空头占优'],
+      ans: 0, exp: '价涨仓增 = 新资金做多，趋势动能强；价涨仓减 = 空头回补，动能可能衰竭。' },
+    { id: 'fb-12-04', ch: 12, q: 'K 线图中的"十字星"通常表示？',
+      opts: ['价格大涨', '开盘价与收盘价接近，多空力量均衡', '价格大跌', '涨停'],
+      ans: 1, exp: '十字星开盘收盘几乎相同，上下影线明显，显示多空胶着，常出现在趋势转折附近。' },
+    { id: 'fb-12-05', ch: 12, q: '支撑位是指？',
+      opts: ['价格下跌时可能获得买盘支撑的价位', '价格上涨时遇到卖盘阻力的价位', '当日最高价', '当日最低价'],
+      ans: 0, exp: '支撑位是下跌中买方介入、价格可能止跌的价位；阻力位则是上涨中卖压出现的价位。' },
+
+    // ── 第13章 监管与风控 ──
+    { id: 'fb-13-01', ch: 13, q: '按风险来源划分，期货市场风险主要包括？',
+      opts: ['市场风险、信用风险、操作风险、法律风险', '只有价格风险', '只有信用风险', '只有操作风险'],
+      ans: 0, exp: '期货市场风险包括市场（价格）、信用、操作、流动性、法律合规等。' },
+    { id: 'fb-13-02', ch: 13, q: '中国期货市场的监管体系不包括？',
+      opts: ['中国证监会', '证监会派出机构', '中国期货业协会', '中国人民银行'],
+      ans: 3, exp: '监管体系：证监会及其派出机构（行政监管）+ 期货业协会（自律）+ 交易所一线监管 + 监控中心监测。' },
+    { id: 'fb-13-03', ch: 13, q: '下列属于期货市场风险控制制度的是？',
+      opts: ['保证金制度、涨跌停板制度、持仓限额制度、大户报告制度', '存款保险制度', '存款准备金制度', '国债发行制度'],
+      ans: 0, exp: '期货市场五大基础风控制度：保证金、涨跌停板、持仓限额、大户报告、强行平仓。' },
+    { id: 'fb-13-04', ch: 13, q: '期货投资者保障基金的用途是？',
+      opts: ['弥补期货公司股东损失', '在期货公司严重违法违规或风险控制不力导致客户保证金损失时补偿客户', '补贴期货公司经营', '奖励优秀投资者'],
+      ans: 1, exp: '保障基金用于处置期货公司风险、补偿无辜客户的保证金损失，由交易所和期货公司等缴纳。' },
+    { id: 'fb-13-05', ch: 13, q: '期货公司风险监管指标体系的核心指标是？',
+      opts: ['净利润', '净资本', '营业收入', '总资产'],
+      ans: 1, exp: '净资本是核心，反映期货公司流动性强、可随时变现的资本实力，与风险资本准备挂钩。' }
+  ]
+});
+
+</script>
+<script>
+// 期货法律法规 · 自编练习题（按 2026 版 6 章大纲）
+// 说明：题目为按大纲编写的练习用题，非官方真题；以官方教材为准。
+window.EXAM_DATA = window.EXAM_DATA || { subjects: [] };
+window.EXAM_DATA.subjects.push({
+  id: 'fut_law',
+  name: '期货法律法规',
+  chapters: [
+    { id: 1, name: '第1章 期货市场法律法规概述' },
+    { id: 2, name: '第2章 期货从业人员的守法要求' },
+    { id: 3, name: '第3章 期货公司的合规运作' },
+    { id: 4, name: '第4章 期货行业的自律管理' },
+    { id: 5, name: '第5章 期货市场的行政监管' },
+    { id: 6, name: '第6章 期货领域的司法裁判' }
+  ],
+  questions: [
+    // ── 第1章 法律法规概述 ──
+    { id: 'fl-1-01', ch: 1, q: '我国期货市场法律法规体系中，效力层级最高的是？',
+      opts: ['《期货交易管理条例》', '《中华人民共和国期货和衍生品法》', '部门规章', '行业自律规则'],
+      ans: 1, exp: '《期货和衍生品法》是法律，层级最高；条例是行政法规，部门规章和自律规则依次往下。' },
+    { id: 'fl-1-02', ch: 1, q: '《中华人民共和国期货和衍生品法》的施行时间是？',
+      opts: ['2012 年', '2017 年', '2022 年', '2024 年'],
+      ans: 2, exp: '《期货和衍生品法》2022 年 8 月 1 日起施行，是期货市场的基础性法律。' },
+    { id: 'fl-1-03', ch: 1, q: '期货市场法律法规体系包括？',
+      opts: ['法律、行政法规、部门规章、自律规则', '只有法律', '只有行政法规', '只有自律规则'],
+      ans: 0, exp: '四个层级：法律（期货和衍生品法）→ 行政法规（期货交易管理条例）→ 部门规章 → 自律规则。' },
+    { id: 'fl-1-04', ch: 1, q: '期货交易的基本法律关系包括？',
+      opts: ['交易关系、委托关系、结算关系', '婚姻关系', '劳动关系', '行政管理关系'],
+      ans: 0, exp: '期货市场形成交易、委托（经纪）、结算等基本民事法律关系，受法律保护。' },
+    { id: 'fl-1-05', ch: 1, q: '下列不属于期货交易禁止行为的是？',
+      opts: ['操纵市场', '内幕交易', '编造并传播虚假信息', '套期保值'],
+      ans: 3, exp: '操纵市场、内幕交易、编造传播虚假信息均属禁止行为；套期保值是期货市场的正当功能。' },
+    { id: 'fl-1-06', ch: 1, q: '《期货和衍生品法》的立法宗旨是？',
+      opts: ['规范期货交易和衍生品交易行为，维护市场秩序，保护各方合法权益', '限制期货市场发展', '增加财政收入', '限制境外投资者'],
+      ans: 0, exp: '立法宗旨：规范交易行为、维护市场秩序和社会公共利益、保护交易者合法权益、促进市场健康发展。' },
+    { id: 'fl-1-07', ch: 1, q: '期货市场基本法律关系的主体不包括？',
+      opts: ['期货交易所', '期货公司', '交易者', '普通商品消费者'],
+      ans: 3, exp: '主体包括交易所、结算机构、期货公司、从业人员、交易者等，普通商品消费者不参与期货法律关系。' },
+
+    // ── 第2章 从业人员的守法要求 ──
+    { id: 'fl-2-01', ch: 2, q: '在我国，从事期货业务的人员应当？',
+      opts: ['自由执业，无需任何条件', '取得期货从业资格，并通过所在机构办理执业登记', '只需参加内部培训', '只需通过公司面试'],
+      ans: 1, exp: '期货从业人员须通过从业资格考试取得资格，再由所在机构办理执业登记后方可执业。' },
+    { id: 'fl-2-02', ch: 2, q: '期货从业人员执业行为准则的要求是？',
+      opts: ['诚实守信、勤勉尽责、保守秘密', '优先为自己交易', '可以接受客户全权委托', '可以向客户承诺收益'],
+      ans: 0, exp: '执业准则核心：诚实守信、勤勉尽责、保守商业秘密和客户隐私、维护行业声誉。' },
+    { id: 'fl-2-03', ch: 2, q: '首席风险官的职责是？',
+      opts: ['负责公司业务拓展', '对期货公司经营管理行为的合法合规性和风险管理状况进行监督检查', '负责财务核算', '负责信息技术系统'],
+      ans: 1, exp: '首席风险官独立于业务部门，向董事会和监管机构报告，监督检查合法合规与风险状况。' },
+    { id: 'fl-2-04', ch: 2, q: '期货公司高级管理人员任职需要？',
+      opts: ['公司自行任命即可', '符合监管规定的任职条件并履行相应程序', '只需董事会同意', '无需任何资格'],
+      ans: 1, exp: '高管任职须符合规定的条件（从业资格、从业经历、诚信记录等），并按规定履行备案/核准程序。' },
+    { id: 'fl-2-05', ch: 2, q: '期货从业人员禁止的行为是？',
+      opts: ['向客户充分揭示风险', '以本人或他人名义从事期货交易（违规交易）', '保守客户秘密', '参加后续职业培训'],
+      ans: 1, exp: '从业人员不得以本人或他人名义开立账户从事期货交易，不得代客理财、不得承诺收益。' },
+    { id: 'fl-2-06', ch: 2, q: '廉洁从业要求期货从业人员？',
+      opts: ['不得利用职务便利谋取不正当利益', '可以收受客户赠送的礼品', '可以私下接受客户委托理财', '可以兼职从事期货交易'],
+      ans: 0, exp: '廉洁从业：不得利用职务之便索取或收受财物、不得谋取不正当利益、不得违规兼职。' },
+    { id: 'fl-2-07', ch: 2, q: '期货从业人员应当参加？',
+      opts: ['无需任何培训', '规定的后续职业培训', '只需岗前培训', '只需通过考试'],
+      ans: 1, exp: '执业期间须完成规定的后续职业培训学时，持续保持专业胜任能力。' },
+
+    // ── 第3章 期货公司的合规运作 ──
+    { id: 'fl-3-01', ch: 3, q: '设立期货公司，注册资本最低限额为？',
+      opts: ['1000 万元', '3000 万元', '5000 万元', '1 亿元'],
+      ans: 1, exp: '《期货交易管理条例》规定，期货公司注册资本最低限额为人民币 3000 万元，且须为实缴资本。' },
+    { id: 'fl-3-02', ch: 3, q: '期货公司的业务范围不包括？',
+      opts: ['期货经纪', '期货投资咨询', '资产管理', '吸收存款、发放贷款'],
+      ans: 3, exp: '吸收存款、发放贷款属银行业务，期货公司不得经营。可开展经纪、咨询、资管及风险管理子公司业务。' },
+    { id: 'fl-3-03', ch: 3, q: '客户保证金的管理要求是？',
+      opts: ['可与公司自有资金混存', '存放于专门账户，专户管理，严禁挪用', '可用于公司对外投资', '可存入股东个人账户'],
+      ans: 1, exp: '客户保证金必须专户存放、封闭运行，与自有资金严格分离，严禁挪用。这是客户资产安全底线。' },
+    { id: 'fl-3-04', ch: 3, q: '期货公司应当建立？',
+      opts: ['完善的公司治理和内部控制制度', '家族式管理模式', '无风险控制体系', '单一业务线'],
+      ans: 0, exp: '期货公司须建立规范的公司治理、内部控制和风险管理体系，防范利益冲突。' },
+    { id: 'fl-3-05', ch: 3, q: '期货公司风险监管指标包括？',
+      opts: ['净资本、风险资本准备等', '仅净利润', '仅营业收入', '仅客户数量'],
+      ans: 0, exp: '风险监管指标：净资本、净资本/风险资本准备、净资本/净资产、负债/净资产、客户权益/净资产等。' },
+    { id: 'fl-3-06', ch: 3, q: '期货公司变更下列事项，须经监管机构批准或备案的是？',
+      opts: ['变更注册资本、股权结构、经营范围等重大事项', '更换办公用品', '调整员工工位', '更新内部通讯录'],
+      ans: 0, exp: '注册资本、股权、经营范围、合并分立等重大事项须依法报批；一般内部管理事项无需。' },
+    { id: 'fl-3-07', ch: 3, q: '期货公司股东应当？',
+      opts: ['任何人均可成为股东', '符合规定的条件，具有良好的诚信记录和财务状况', '无需任何审查', '只需出资即可'],
+      ans: 1, exp: '股东须符合资质条件：诚信记录良好、财务状况稳健、资金来源合法，股权变更须审批/备案。' },
+
+    // ── 第4章 期货行业的自律管理 ──
+    { id: 'fl-4-01', ch: 4, q: '设立期货交易所的批准机关是？',
+      opts: ['国务院期货监督管理机构（中国证监会）', '地方人民政府', '行业协会', '交易所自行设立'],
+      ans: 0, exp: '设立期货交易所须经国务院期货监督管理机构（证监会）批准，不得擅自设立。' },
+    { id: 'fl-4-02', ch: 4, q: '期货交易所的职责不包括？',
+      opts: ['提供交易场所和设施', '组织监督交易、结算和交割', '制定交易规则', '为投资者提供保本理财'],
+      ans: 3, exp: '交易所是市场组织者，不得从事经营性业务，更不得提供保本理财。' },
+    { id: 'fl-4-03', ch: 4, q: '期货交易所的组织形式可以是？',
+      opts: ['会员制或公司制', '合伙制', '个体工商户', '无限责任公司'],
+      ans: 0, exp: '我国期货交易所实行会员制或公司制，不以营利为目的（会员制）或依法规范运作。' },
+    { id: 'fl-4-04', ch: 4, q: '中国期货业协会的性质是？',
+      opts: ['营利性机构', '期货行业的自律性组织，依法对期货行业实行自律管理', '政府机关', '司法机关'],
+      ans: 1, exp: '中期协是行业自律组织，依据章程对会员和从业人员实施自律管理。' },
+    { id: 'fl-4-05', ch: 4, q: '期货业协会的自律管理措施包括？',
+      opts: ['纪律处分、自律惩戒', '刑事处罚', '行政处罚', '司法判决'],
+      ans: 0, exp: '协会可采取谈话提醒、书面警示、公开谴责、暂停/取消会员资格等自律措施；行政处罚和刑事处罚由行政机关、司法机关实施。' },
+    { id: 'fl-4-06', ch: 4, q: '期货交易所的风险管理制度包括？',
+      opts: ['保证金制度、涨跌停板制度、持仓限额制度、强行平仓制度等', '存款保险制度', '贷款审批制度', '债券发行制度'],
+      ans: 0, exp: '交易所建立保证金、涨跌停板、持仓限额、大户报告、强行平仓、风险警示等制度。' },
+    { id: 'fl-4-07', ch: 4, q: '期货交易所会员应当？',
+      opts: ['遵守交易所章程和业务规则', '可以随意违反规则', '无需缴纳任何费用', '可以操纵市场'],
+      ans: 0, exp: '会员须遵守章程、业务规则和自律公约，违规将受纪律处分。' },
+
+    // ── 第5章 期货市场的行政监管 ──
+    { id: 'fl-5-01', ch: 5, q: '中国证监会及其派出机构对期货市场实行？',
+      opts: ['监督管理', '自律管理', '司法裁判', '经营决策'],
+      ans: 0, exp: '证监会及其派出机构履行行政监管职责；自律管理由协会和交易所承担。' },
+    { id: 'fl-5-02', ch: 5, q: '期货公司分类评价制度将期货公司分为？',
+      opts: ['A、B、C、D、E 五类', '优、良、差三级', '一、二、三级', '甲、乙、丙三类'],
+      ans: 0, exp: '分类评价分 A（AAA/AA/A）、B（BBB/BB/B）、C（CCC/CC/C）、D、E 五类共 11 个级别，与业务许可挂钩。' },
+    { id: 'fl-5-03', ch: 5, q: '期货投资者保障基金由谁缴纳？',
+      opts: ['投资者自行缴纳', '期货交易所、期货公司等机构按规定比例缴纳', '财政部拨款', '中国证监会'],
+      ans: 1, exp: '保障基金由交易所、期货公司等市场主体按比例缴纳，用于风险处置中补偿客户。' },
+    { id: 'fl-5-04', ch: 5, q: '期货市场适当性管理的核心要求是？',
+      opts: ['向所有投资者销售所有产品', '了解客户、了解产品，将适当的产品销售给适当的投资者', '只看客户资金量', '无需任何评估'],
+      ans: 1, exp: '适当性：卖方有义务了解客户风险承受能力、评估产品风险等级，做到风险匹配。' },
+    { id: 'fl-5-05', ch: 5, q: '期货公司风险监管指标不符合标准的，监管机构可以？',
+      opts: ['采取责令整改、限制业务等监管措施', '不予理会', '奖励公司', '直接注销'],
+      ans: 0, exp: '指标不达标可采取风险提示、责令整改、限制业务、暂停部分业务等措施；严重者依法处置。' },
+    { id: 'fl-5-06', ch: 5, q: '境外交易者参与境内特定品种期货交易的方式包括？',
+      opts: ['直接开户、通过境内期货公司代理等', '只能通过非法渠道', '不允许参与', '只能现金交易'],
+      ans: 0, exp: '特定品种对外开放，境外交易者可通过直接开户、经纪代理等方式参与，外汇结算按规定办理。' },
+    { id: 'fl-5-07', ch: 5, q: '中国期货市场监控中心的监管职能是？',
+      opts: ['监测监控期货市场运行，防范风险', '制定法律法规', '审批期货公司', '组织期货交易'],
+      ans: 0, exp: '监控中心负责市场运行的监测监控、数据分析和风险预警，是"五位一体"监管体系的组成部分。' },
+
+    // ── 第6章 期货领域的司法裁判 ──
+    { id: 'fl-6-01', ch: 6, q: '期货纠纷的主要类型包括？',
+      opts: ['期货经纪合同纠纷、期货交易纠纷、交割纠纷等', '只有劳动纠纷', '只有婚姻纠纷', '只有行政纠纷'],
+      ans: 0, exp: '常见期货纠纷：经纪合同、交易结算、交割、强行平仓、委托理财等民事纠纷。' },
+    { id: 'fl-6-02', ch: 6, q: '期货纠纷的解决机制包括？',
+      opts: ['协商、调解、仲裁、诉讼', '只能诉讼', '只能仲裁', '只能协商'],
+      ans: 0, exp: '多元解决机制：协商 → 调解（协会/交易所）→ 仲裁（有仲裁条款时）→ 诉讼。' },
+    { id: 'fl-6-03', ch: 6, q: '操纵期货市场的行为包括？',
+      opts: ['单独或合谋集中资金、持仓或信息优势，联合或连续买卖影响价格', '正常套期保值', '分散投资', '长期持有'],
+      ans: 0, exp: '操纵市场：利用资金/持仓/信息优势连续买卖、约定交易、洗售、虚假申报等影响价格成交量的行为。' },
+    { id: 'fl-6-04', ch: 6, q: '内幕交易是指？',
+      opts: ['利用内幕信息进行期货交易', '依据公开信息交易', '依据技术分析交易', '依据基本面分析交易'],
+      ans: 0, exp: '内幕交易：知情人或非法获取内幕信息者在信息公开前交易或建议他人交易。' },
+    { id: 'fl-6-05', ch: 6, q: '未经批准擅自经营期货业务，情节严重可能构成？',
+      opts: ['非法经营罪', '盗窃罪', '抢劫罪', '交通肇事罪'],
+      ans: 0, exp: '未经批准非法经营期货业务，扰乱市场秩序，情节严重的以非法经营罪追究刑事责任。' },
+    { id: 'fl-6-06', ch: 6, q: '期货纠纷案件的管辖一般由？',
+      opts: ['被告住所地或合同履行地人民法院管辖', '任意法院管辖', '最高人民法院一审', '仲裁机构管辖'],
+      ans: 0, exp: '合同类期货纠纷按民事诉讼法确定管辖：被告住所地或合同履行地法院；有仲裁条款的走仲裁。' },
+    { id: 'fl-6-07', ch: 6, q: '期货交易中因期货公司过错造成客户损失的，责任承担方式是？',
+      opts: ['期货公司依法承担赔偿责任', '客户自行承担', '交易所承担', '无人承担'],
+      ans: 0, exp: '期货公司违反合同义务或法定义务造成客户损失的，应依法承担赔偿责任。' }
+  ]
+});
+
+</script>
+<script>
+(function(){
+  const DATA = window.EXAM_DATA.subjects;
+  const KEY = 'tiedan_exam_v1';
+  const TODAY = new Date();
+  const todayStr = TODAY.getFullYear()+'-'+String(TODAY.getMonth()+1).padStart(2,'0')+'-'+String(TODAY.getDate()).padStart(2,'0');
+
+  let store = load();
+  let curSubject = DATA[0];
+  let session = null;   // {mode, ids, idx, chapter?}
+  let answered = false;
+  let selIdx = -1;
+
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY)) || {};
+      s.answers = s.answers || {};
+      s.wrong = s.wrong || [];
+      s.daily = s.daily || {};
+      s.sessions = s.sessions || {};
+      return s;
+    }catch(e){ return {answers:{},wrong:[],daily:{},sessions:{}}; }
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+
+  const $ = id => document.getElementById(id);
+
+  function allQuestions(){
+    let arr = [];
+    DATA.forEach(s => arr = arr.concat(s.questions));
+    return arr;
+  }
+  function byId(id){ return allQuestions().find(q => q.id === id); }
+  function subjectOf(q){
+    return DATA.find(s => s.questions.some(x => x.id === q.id));
+  }
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  // ── 顶部科目 tabs ──
+  function renderTabs(){
+    $('tabs').innerHTML = DATA.map((s,i) =>
+      `<div class="tab${s.id===curSubject.id?' on':''}" data-i="${i}">${s.name}</div>`).join('');
+    $('tabs').querySelectorAll('.tab').forEach(el => {
+      el.onclick = () => {
+        curSubject = DATA[+el.dataset.i];
+        session = null; answered = false;
+        renderTabs(); renderChapters(); renderStats(); resetCard();
+      };
+    });
+  }
+
+  // ── 章节下拉 ──
+  function renderChapters(){
+    const sel = $('selChapter');
+    sel.innerHTML = '<option value="">章节练习…</option>' +
+      curSubject.chapters.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    sel.onchange = () => {
+      if(!sel.value) return;
+      startChapter(+sel.value);
+      sel.value = '';
+    };
+  }
+
+  // ── 统计 ──
+  function renderStats(){
+    $('stToday').textContent = store.daily[todayStr] || 0;
+    const ans = Object.values(store.answers);
+    const total = ans.length;
+    const okN = ans.filter(a => a.ok).length;
+    $('stRate').textContent = total ? Math.round(okN/total*100)+'%' : '-';
+    $('stWrong').textContent = store.wrong.length;
+    $('stTotal').textContent = total;
+  }
+
+  // ── 卡片 ──
+  function resetCard(){
+    $('card').innerHTML = '<div class="empty">选个模式开始刷题<br><span style="font-size:12px">每日 20 题 · 章节练习 · 错题重做</span></div>';
+  }
+
+  function currentQ(){
+    if(!session) return null;
+    const id = session.ids[session.idx];
+    return byId(id);
+  }
+
+  function showQuestion(){
+    const q = currentQ();
+    if(!q){ finish(); return; }
+    answered = false; selIdx = -1;
+    const chName = curSubject.chapters.find(c => c.id === q.ch)?.name || '';
+    const total = session.ids.length;
+    const pos = session.idx + 1;
+    $('card').innerHTML = `
+      <div class="qmeta"><span>${curSubject.name} · ${chName}</span><span>${pos} / ${total}</span></div>
+      <div class="qtext">${q.q}</div>
+      <div class="opts" id="opts">
+        ${q.opts.map((o,i)=>`<div class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${o}</span></div>`).join('')}
+      </div>
+      <div class="exp" id="exp"></div>
+      <div class="foot">
+        <span class="hint">键盘 1-4 选答案 · Enter 下一题</span>
+        <button class="btn primary" id="btnNext" disabled>下一题</button>
+      </div>`;
+    $('opts').querySelectorAll('.opt').forEach(el => {
+      el.onclick = () => answer(+el.dataset.i);
+    });
+    $('btnNext').onclick = nextQuestion;
+  }
+
+  function answer(i){
+    if(answered) return;
+    const q = currentQ(); if(!q) return;
+    answered = true; selIdx = i;
+    const ok = (i === q.ans);
+    store.answers[q.id] = {sel:i, ok, ts:Date.now()};
+    store.daily[todayStr] = (store.daily[todayStr] || 0) + 1;
+    if(ok){
+      store.wrong = store.wrong.filter(x => x !== q.id);
+    }else{
+      if(!store.wrong.includes(q.id)) store.wrong.push(q.id);
+    }
+    save();
+
+    const opts = $('opts').querySelectorAll('.opt');
+    opts.forEach((el,k) => {
+      el.classList.add('locked');
+      if(k === q.ans) el.classList.add('right');
+      if(k === i && !ok) el.classList.add('wrong');
+    });
+    const exp = $('exp');
+    exp.innerHTML = `<span class="tag">${ok?'✓ 答对':'✗ 答错，正确答案 '+ 'ABCD'[q.ans]}</span>${q.exp}`;
+    exp.classList.add('show');
+    const nb = $('btnNext');
+    nb.disabled = false;
+    nb.textContent = (session.idx + 1 >= session.ids.length) ? '完成本组' : '下一题';
+    renderStats();
+  }
+
+  function nextQuestion(){
+    if(!session) return;
+    session.idx++;
+    store.sessions[curSubject.id] = session;
+    save();
+    if(session.idx >= session.ids.length){ finish(); return; }
+    showQuestion();
+  }
+
+  function finish(){
+    const ids = session.ids;
+    const ans = ids.map(id => store.answers[id]).filter(Boolean);
+    const okN = ans.filter(a => a.ok).length;
+    const rate = ids.length ? Math.round(okN/ids.length*100) : 0;
+    $('card').innerHTML = `
+      <div class="done">
+        <div class="big">${rate>=80?'🎯':rate>=60?'💪':'📚'}</div>
+        <p>本组 ${ids.length} 题完成</p>
+        <div class="score">正确率 ${rate}%</div>
+        <p>对 ${okN} 题 · 错 ${ids.length-okN} 题</p>
+        <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn primary" onclick="document.getElementById('btnDaily').click()">再来一组</button>
+          <button class="btn" onclick="document.getElementById('btnWrong').click()">刷错题</button>
+        </div>
+      </div>`;
+    session = null;
+    renderStats();
+  }
+
+  // ── 每日 20 题：当天固定一组，优先错题+未做 ──
+  function startDaily(){
+    const key = curSubject.id;
+    let s = store.sessions[key];
+    if(!s || s.date !== todayStr){
+      const pool = curSubject.questions.slice();
+      const wrongSet = new Set(store.wrong);
+      const notDone = q => !store.answers[q.id];
+      const pri = q => (wrongSet.has(q.id) ? 0 : (notDone(q) ? 1 : 2));
+      pool.sort((a,b) => pri(a) - pri(b) || Math.random() - .5);
+      const ids = pool.slice(0, 20).map(q => q.id);
+      s = {date: todayStr, mode:'daily', ids, idx:0};
+      store.sessions[key] = s;
+      save();
+    }
+    session = s;
+    if(session.idx >= session.ids.length) session.idx = 0;
+    showQuestion();
+  }
+
+  // ── 章节练习 ──
+  function startChapter(chId){
+    const qs = curSubject.questions.filter(q => q.ch === chId);
+    if(!qs.length) return;
+    session = {mode:'chapter', chapter:chId, ids:qs.map(q=>q.id), idx:0};
+    showQuestion();
+  }
+
+  // ── 错题重做 ──
+  function startWrong(){
+    const ids = store.wrong.filter(id => {
+      const q = byId(id);
+      return q && subjectOf(q) === curSubject;
+    });
+    if(!ids.length){
+      $('card').innerHTML = '<div class="empty">当前科目还没有错题 👍<br><span style="font-size:12px">先去刷每日 20 题吧</span></div>';
+      return;
+    }
+    session = {mode:'wrong', ids:shuffle(ids.slice()), idx:0};
+    showQuestion();
+  }
+
+  // ── 键盘 ──
+  document.addEventListener('keydown', e => {
+    if(!session) return;
+    if(!answered && ['1','2','3','4'].includes(e.key)){
+      answer(+e.key - 1);
+    }else if(answered && (e.key === 'Enter' || e.key === ' ')){
+      e.preventDefault();
+      nextQuestion();
+    }
+  });
+
+  $('btnDaily').onclick = startDaily;
+  $('btnWrong').onclick = startWrong;
+
+  renderTabs(); renderChapters(); renderStats();
+})();
+</script>
+<script src="../../nav-fab.js"></script>
+</body>
+</html>

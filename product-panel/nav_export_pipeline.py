@@ -2,10 +2,9 @@
 """产品净值「导出 Excel → 导入 → 发布」闭环脚本 (2026-12-02 老板拍板路线)。
 
 链路:
-  1. iFinD 客户端: 逐只产品切到「保险资管-深度资料 → 业绩走势」
-  2. 点数据表格右上角「导出」图标 → 文件下载框 → 点「打开」
-     (注意: 「下载」按钮实测不落盘, 「打开」会把文件写到 iFinD\\tmp\\ 并拉起 WPS)
-  3. 从 D:\\同花顺软件\\iFinD\\tmp\\业绩表现(CODE).xls 取件 → ifind_exports/
+  1. iFinD 客户端: 键盘精灵搜产品名(老板 2026-12-02 指定路线) → 保险资管-深度资料 → 业绩走势
+  2. 点数据表格右上角「导出」图标 → 文件下载框 → 点「下载」(默认落桌面, 老板确认)
+  3. 从桌面取件 → ifind_exports/, 读完即删 (不打开文件, 不拉起 WPS)
   4. update_nav.import_excel 导入全量历史 → calc_metrics → 写 nav-data.json
   5. (默认) 调 onepager_update.py --no-nav 同步页面并发布
 
@@ -18,14 +17,17 @@
 坑位记录见 memory/L4_knowledge/pitfalls/ifind-cef-ocr-nav-scraping.md
 """
 import ctypes
+from ctypes import wintypes
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
 import time
 import win32con
 import win32gui
+import win32process
 from datetime import datetime
 from pathlib import Path
 
@@ -34,13 +36,18 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 BASE = Path(__file__).parent
 SITE = BASE.parent
 EXPORT_DIR = BASE / "ifind_exports"
-IFIND_TMP = Path(r"D:\同花顺软件\iFinD\tmp")
+DESKTOP = Path(os.path.expandvars(r"%USERPROFILE%\Desktop"))
 PRODUCTS = {
     "ZY0049": "中邮资管价值策略1号",
     "ZY0053": "中邮资管红利质量量化选股策略",
     "ZY0001": "中邮资管玖泰1号",  # 2026-12-02 老板确认玖泰也有业绩表现导出
 }
-WPS_TITLE = "业绩表现(%s).xls - WPS Office"
+# 键盘精灵查询词(老板方法: 输名称关键词不输代码; 代码会匹配到别家同号产品)
+ELF_QUERY = {
+    "ZY0049": "价值策略1号",
+    "ZY0053": "红利质量",
+    "ZY0001": "玖泰1号",
+}
 
 u = ctypes.windll.user32
 u.SetProcessDPIAware()  # 必须: 否则 SetCursorPos/GetWindowRect 被 DPI 虚拟化, 坐标全偏
@@ -186,6 +193,166 @@ def locate_dialog_button(label, shot=None):
     return None
 
 
+def _clip_set(text):
+    import win32clipboard
+
+    for _ in range(6):
+        try:
+            win32clipboard.OpenClipboard()
+            break
+        except Exception:
+            time.sleep(0.3)
+    else:
+        raise RuntimeError("剪贴板被占用, 无法写入")
+    win32clipboard.EmptyClipboard()
+    win32clipboard.SetClipboardData(win32clipboard.CF_UNICODETEXT, text)
+    win32clipboard.CloseClipboard()
+
+
+def _fg_in_ifind(hwnd):
+    """按键前最后一道保险: 键盘焦点必须还在 iFinD 进程内(防打进微信)。"""
+    _, pid = win32process.GetWindowThreadProcessId(hwnd)
+    fg = u.GetForegroundWindow()
+    return win32process.GetWindowThreadProcessId(fg)[1] == pid
+
+
+class _GUITHREADINFO(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.wintypes.DWORD), ("flags", ctypes.wintypes.DWORD),
+                ("hwndActive", ctypes.wintypes.HWND), ("hwndFocus", ctypes.wintypes.HWND),
+                ("hwndCapture", ctypes.wintypes.HWND), ("hwndMenuOwner", ctypes.wintypes.HWND),
+                ("hwndMoveSize", ctypes.wintypes.HWND), ("hwndCaret", ctypes.wintypes.HWND),
+                ("rcCaret", ctypes.wintypes.RECT)]
+
+
+def _elf_root(hwnd):
+    """键盘精灵根窗(CKeyDownWnd): 沿 iFinD 线程的键盘焦点向上走。
+
+    精灵窗是主窗的子窗口, EnumWindows 枚举不到; 但它的 Edit 持有键盘焦点,
+    GetGUIThreadInfo 能拿到焦点句柄 → 父链找到 CKeyDownWnd 根。
+    """
+    tid = win32process.GetWindowThreadProcessId(hwnd)[0]
+    gti = _GUITHREADINFO()
+    gti.cbSize = ctypes.sizeof(_GUITHREADINFO)
+    if not u.GetGUIThreadInfo(tid, ctypes.byref(gti)):
+        return None
+    cur = gti.hwndFocus
+    while cur:
+        if win32gui.GetClassName(cur) == "CKeyDownWnd":
+            return cur
+        cur = win32gui.GetParent(cur)
+    return None
+
+
+def elf_switch(hwnd, code):
+    """键盘精灵切产品 — 老板 2026-12-02 指定的方法。
+
+    链路: 首页→行情(原生页, CEF 深度页会吞键) → CJK 字符唤出精灵(弹窗滞后数秒) →
+    剪贴板粘贴名称(逐字键入会被输入法打歪: 玖→刴) → 焦点链找到精灵根窗
+    (CKeyDownWnd, 内含 SysListView32 候选列表) → 只 OCR 精灵矩形内的候选行,
+    匹配完整产品名+「资管」→ 高亮色检测, ↑↓把选中行移到目标行 → 回车。
+
+    注意: 精灵是点击穿透弹窗, 物理点击会穿透到背后页面(曾误开同花顺300033),
+    选择只能用键盘; 候选首行默认高亮(底色 235,243,255), 其余白底。
+    """
+    from PIL import ImageGrab
+    from pywinauto.keyboard import send_keys
+
+    name = PRODUCTS[code]
+    query = ELF_QUERY[code]
+    elf = None
+    for attempt in range(2):
+        if not ensure_fg(hwnd):
+            raise RuntimeError("精灵触发前前台丢失")
+        click(142, 101)  # 首页
+        time.sleep(2.0)
+        if not ensure_fg(hwnd):
+            raise RuntimeError("精灵触发前前台丢失")
+        click(276, 101)  # 行情(自选报价): 真实页切换后精灵才唤得动
+        time.sleep(2.5)
+        if not ensure_fg(hwnd):
+            raise RuntimeError("键入前前台丢失")
+        click(1400, 500)
+        time.sleep(0.4)
+        send_keys("玖泰", pause=0.15)  # 触发用字符无所谓(会打歪), 随后整体替换
+        for _ in range(24):  # 轮询焦点链找精灵(比整屏 OCR 快一个量级)
+            elf = _elf_root(hwnd)
+            if elf:
+                break
+            time.sleep(0.5)
+        if not elf:
+            log("  精灵未弹出, 重试 %d/2" % (attempt + 1))
+            continue
+        time.sleep(1.0)
+        if not _fg_in_ifind(hwnd):
+            raise RuntimeError("精灵键盘焦点丢失")
+        send_keys("^a")
+        time.sleep(0.3)
+        _clip_set(query)
+        send_keys("^v")
+        time.sleep(2.2)
+        break
+    if not elf:
+        raise RuntimeError("%s: 键盘精灵两轮都未弹出" % code)
+    # 精灵根窗(点击穿透弹窗): 沿键盘焦点找 CKeyDownWnd, 只 OCR 这块矩形
+    import numpy as np
+    rect = win32gui.GetWindowRect(elf)
+    lines = {}
+    for y, x, t in ocr_texts(ImageGrab.grab(bbox=rect)):
+        lines.setdefault(round(y / 22), []).append((x + rect[0], y + rect[1], t))
+    cand = []
+    for k, cells in sorted(lines.items()):
+        cy = round(sum(c[1] for c in cells) / len(cells))
+        if cy > rect[1] + 115:  # 输入框以下才是候选行
+            cand.append((cy, " ".join(t for _, _, t in cells)))
+    dump = " || ".join(txt for _, txt in cand)
+    target_y = None
+    for cy, txt in cand:
+        flat = txt.replace(" ", "")
+        if name in flat or (code in flat and "资管" in flat):
+            target_y = cy
+            break
+    if target_y is None:
+        raise RuntimeError("%s: 精灵候选中未找到 %s (OCR: %s)" % (code, name, dump[:160]))
+    log("  精灵候选命中: %s" % dump[:80])
+
+    def _hl_y(img):
+        """找高亮行 y(白底 255,255,255; 高亮行 235,243,255)。"""
+        best, best_dev = None, 0
+        for cy, _ in cand:
+            patch = img[cy - 2:cy + 3, rect[0] + 4:rect[0] + 13]
+            col = [int(v) for v in patch.reshape(-1, 3).mean(axis=0)]
+            dev = sum(abs(a - 255) for a in col)
+            if dev > best_dev:
+                best, best_dev = cy, dev
+        return best if best_dev > 8 else None
+
+    for _ in range(8):
+        hy = _hl_y(np.array(ImageGrab.grab()))
+        if hy is None:
+            send_keys("{DOWN}")
+            time.sleep(0.5)
+            continue
+        if hy == target_y:
+            break
+        send_keys("{DOWN}" if target_y > hy else "{UP}")
+        time.sleep(0.5)
+    else:
+        raise RuntimeError("%s: 上下键 8 次仍未把高亮移到目标行" % code)
+    send_keys("{ENTER}")
+    time.sleep(6)
+    title = win32gui.GetWindowText(hwnd)
+    if (code + ".BZJ") not in title:
+        log("  精灵选中后不在深度资料页, 按 F9")
+        if not ensure_fg(hwnd):
+            raise RuntimeError("F9 前前台丢失")
+        send_keys("{F9}")
+        time.sleep(6)
+        title = win32gui.GetWindowText(hwnd)
+    if (code + ".BZJ") not in title:
+        raise RuntimeError("%s: 精灵切换后标题仍不对 (%s)" % (code, title[:50]))
+    log("  精灵切换成功: %s" % title[:50])
+
+
 def export_one(hwnd, code):
     from pywinauto.keyboard import send_keys
 
@@ -195,34 +362,8 @@ def export_one(hwnd, code):
     if (code + ".BZJ") in title:
         log("  已在 %s 页, 不重复键入" % code)
     else:
-        name = PRODUCTS[code]
-        log("  切 %s (%s)..." % (name, code))
-        for attempt in range(3):
-            if not ensure_fg(hwnd):
-                raise RuntimeError("键入前前台丢失")
-            click(228, 236)  # F9 左栏「请输入查找内容」搜索框
-            time.sleep(0.6)
-            send_keys("^a")
-            time.sleep(0.2)
-            for ch in name:  # 2026-12-02 老板纠正: 输代码会匹配到别家产品, 用名称搜
-                send_keys(ch, pause=0.1)
-            time.sleep(1.0)
-            send_keys("{ENTER}")
-            time.sleep(5)
-            title = win32gui.GetWindowText(hwnd)
-            if (code + ".BZJ") in title:
-                log("  切换成功(第%d次)" % (attempt + 1))
-                break
-            log("  第%d次切换未生效: %s" % (attempt + 1, title[:45]))
-        if (code + ".BZJ") not in title:
-            log("  键入无效, 尝试 F9")
-            if not ensure_fg(hwnd):
-                raise RuntimeError("F9 前前台丢失")
-            send_keys("{F9}")
-            time.sleep(6)
-            title = win32gui.GetWindowText(hwnd)
-            if (code + ".BZJ") not in title:
-                raise RuntimeError("%s: 无法切到深度资料页 (%s)" % (code, title[:50]))
+        log("  切 %s (%s): 键盘精灵搜名称..." % (PRODUCTS[code], code))
+        elf_switch(hwnd, code)
     # 确保在「业绩走势」子页(有 10x5 数据表格)
     if not uia_table_rows(hwnd):
         log("  当前不在业绩走势页, 点左导航")
@@ -233,6 +374,18 @@ def export_one(hwnd, code):
             time.sleep(5)
             if uia_table_rows(hwnd):
                 break
+        if not uia_table_rows(hwnd):
+            log("  固定坐标未命中, 左栏 OCR 找『业绩走势』")
+            from PIL import ImageGrab
+
+            for y, x, t in ocr_texts(ImageGrab.grab().crop((0, 200, 500, 1700))):
+                if t.strip() == "业绩走势":
+                    if not ensure_fg(hwnd):
+                        raise RuntimeError("点导航前前台丢失")
+                    click(x, y + 200)
+                    time.sleep(5)
+                    if uia_table_rows(hwnd):
+                        break
         if not uia_table_rows(hwnd):
             raise RuntimeError("%s: 业绩走势页打开失败" % code)
     # 点导出图标 (前台被抢会点空, 重试一次)
@@ -248,33 +401,62 @@ def export_one(hwnd, code):
             break
     if not ok_dialog:
         raise RuntimeError("%s: 文件下载对话框未出现" % code)
-    # 「下载」按钮不落盘(2026-12-02 实测), 必须点「打开」
-    btn = locate_dialog_button("打开")
-    if not btn:
-        raise RuntimeError("%s: 对话框里找不到『打开』按钮" % code)
+    # 点「下载」→ 默认落桌面 (老板 2026-12-02 确认: 点了就有; 不点「打开」, 不拉 WPS)
+    if not DESKTOP.exists():
+        raise RuntimeError("%s: 桌面目录不存在 %s" % (code, DESKTOP))
+    btn = locate_dialog_button("下载")
+    if btn is None:
+        log("  ⚠ OCR 未定位『下载』按钮, 用实测坐标兜底")
+        btn = (1788, 1116)
+    before = set(DESKTOP.glob("业绩表现*"))
     click(*btn)
-    src = IFIND_TMP / ("业绩表现(%s).xls" % code)
-    prev = -1
-    for _ in range(30):
-        if src.exists():
-            size = src.stat().st_size
+    src, prev, answered, tick = None, -1, 0, 0
+    t0 = time.time()
+    while time.time() - t0 < 60:
+        new = [f for f in DESKTOP.glob("业绩表现*") if f not in before]
+        if new:
+            size = new[0].stat().st_size
             if size > 1000 and size == prev:  # 等文件写完并稳定
+                src = new[0]
                 break
             prev = size
+        elif tick % 4 == 0:
+            # 同名文件在下载列表里会弹「是否重新下载」提示; 首次点击可能只激活
+            # 提示窗不按按钮(2026-12-02 老板实测), 必须点到提示消失为止
+            zone = (850, 550, 2050, 1250)
+            texts = ocr_texts(ImageGrab.grab().crop(zone))
+            hit = [(y, x) for y, x, t in texts if "重新下载" in t]
+            if hit:
+                y, x = hit[0]
+                log("  弹出重复文件提示, 点『是(重新下载)』")
+                for _ in range(4):
+                    if not ensure_fg(hwnd):
+                        raise RuntimeError("点『是』前前台丢失")
+                    click(x + zone[0], y + zone[1])
+                    time.sleep(1.2)
+                    again = ocr_texts(ImageGrab.grab().crop(zone))
+                    if not any("重新下载" in t for _, _, t in again):
+                        answered += 1
+                        log("  重复文件提示已应答")
+                        break
+                else:
+                    raise RuntimeError("%s: 重复文件提示点不掉" % code)
+        tick += 1
         time.sleep(1)
-    if not src.exists() or src.stat().st_size <= 1000:
-        raise RuntimeError("%s: 等待 tmp 导出件写完超时(0字节或不存在)" % code)
+    if src is None:
+        raise RuntimeError("%s: 点『下载』后 60 秒内桌面没有出现导出文件" % code)
+    # 收尾: 关掉可能残留的文件下载框
+    h = win32gui.FindWindow("DuiDownAddDlg", None)
+    if h:
+        u.PostMessageW(h, 0x0010, 0, 0)
     dst = EXPORT_DIR / src.name
     shutil.copy2(src, dst)
     log("  取件成功: %s (%d 字节)" % (dst.name, dst.stat().st_size))
-    h = win32gui.FindWindow("XLMAIN", WPS_TITLE % code)
-    if h:
-        u.PostMessageW(h, 0x0010, 0, 0)  # WM_CLOSE, 不修改不会弹保存
-        time.sleep(1.5)
     try:
-        src.unlink()
-    except OSError:
-        pass
+        src.unlink()  # 老板要求: 读完即删
+        log("  桌面导出件已删除")
+    except OSError as e:
+        log("  ⚠ 桌面导出件删除失败: %s" % e)
 
 
 def main():

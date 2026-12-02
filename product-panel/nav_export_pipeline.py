@@ -35,7 +35,11 @@ BASE = Path(__file__).parent
 SITE = BASE.parent
 EXPORT_DIR = BASE / "ifind_exports"
 IFIND_TMP = Path(r"D:\同花顺软件\iFinD\tmp")
-PRODUCTS = {"ZY0049": "中邮资管价值策略1号", "ZY0053": "中邮资管红利质量量化选股策略"}
+PRODUCTS = {
+    "ZY0049": "中邮资管价值策略1号",
+    "ZY0053": "中邮资管红利质量量化选股策略",
+    "ZY0001": "中邮资管玖泰1号",  # 2026-12-02 老板确认玖泰也有业绩表现导出
+}
 WPS_TITLE = "业绩表现(%s).xls - WPS Office"
 
 u = ctypes.windll.user32
@@ -62,11 +66,19 @@ def ifind_hwnd():
 
 
 def ensure_fg(hwnd):
-    """AttachThreadInput 强制置前 + 最大化, 最多重试 3 次。"""
-    for _ in range(3):
+    """强制置前 + 最大化: ALT 解锁前台限制 + 最小化抢焦点的 Qt 窗口(微信等), 重试 5 次。"""
+    for _ in range(5):
         fg = u.GetForegroundWindow()
         if fg == hwnd:
             return True
+        cls = ctypes.create_unicode_buffer(256)
+        u.GetClassNameW(fg, cls, 256)
+        if "Qt5" in cls.value or "WeChat" in cls.value:  # 微信/图片编辑等
+            u.ShowWindow(fg, 6)  # 先最小化避免反复抢
+            time.sleep(0.3)
+        VK_MENU = 0x12
+        u.keybd_event(VK_MENU, 0, 0, 0)
+        u.keybd_event(VK_MENU, 0, 2, 0)
         fg_t = u.GetWindowThreadProcessId(fg, None)
         t_t = u.GetWindowThreadProcessId(hwnd, None)
         u.AttachThreadInput(fg_t, t_t, True)
@@ -119,11 +131,11 @@ def locate_export_icon(hwnd):
     import numpy as np
 
     shot = ImageGrab.grab()
+    # 页面布局随产品不同而变(玖泰页数据表格比另两只高), 全页搜索取最底部命中
     y_hdr = None
-    for y, x, t in ocr_texts(shot.crop((400, 850, 1400, 1050))):
+    for y, x, t in ocr_texts(shot.crop((400, 450, 1700, 1780))):
         if t == "数据表格":
-            y_hdr = y + 850
-            break
+            y_hdr = y + 450
     if y_hdr is None:
         raise RuntimeError("页面上找不到『数据表格』标题")
     band = np.array(shot.convert("L"))[y_hdr - 30:y_hdr + 30, 2300:2892]
@@ -162,13 +174,15 @@ def wait_dialog_open(timeout=15):
 
 
 def locate_dialog_button(label, shot=None):
-    """在文件下载对话框整块区域 OCR 找按钮中心坐标"""
+    """在文件下载对话框整块区域 OCR 找按钮中心坐标 (弹窗可能晚渲染, 重试一次)"""
     from PIL import ImageGrab
 
-    shot = shot or ImageGrab.grab()
-    for y, x, t in ocr_texts(shot.crop((700, 400, 2150, 1250))):
-        if t.strip() == label:
-            return x + 700, y + 400
+    for _ in range(2):
+        shot = ImageGrab.grab()
+        for y, x, t in ocr_texts(shot.crop((700, 400, 2150, 1250))):
+            if t.strip() == label:
+                return x + 700, y + 400
+        time.sleep(1.5)
     return None
 
 
@@ -178,35 +192,36 @@ def export_one(hwnd, code):
     if not ensure_fg(hwnd):
         raise RuntimeError("%s: 前台被占, 放弃按键(防误输入)" % code)
     title = win32gui.GetWindowText(hwnd)
-    if code in title:
+    if (code + ".BZJ") in title:
         log("  已在 %s 页, 不重复键入" % code)
     else:
-        log("  切 %s..." % code)
+        name = PRODUCTS[code]
+        log("  切 %s (%s)..." % (name, code))
         for attempt in range(3):
             if not ensure_fg(hwnd):
                 raise RuntimeError("键入前前台丢失")
-            click(1400, 500)  # 点页面中部让 CEF 获得键盘焦点
-            time.sleep(0.4)
-            for ch in code:
-                send_keys(ch, pause=0.08)
+            click(228, 236)  # F9 左栏「请输入查找内容」搜索框
             time.sleep(0.6)
+            send_keys("^a")
+            time.sleep(0.2)
+            for ch in name:  # 2026-12-02 老板纠正: 输代码会匹配到别家产品, 用名称搜
+                send_keys(ch, pause=0.1)
+            time.sleep(1.0)
             send_keys("{ENTER}")
             time.sleep(5)
-            send_keys("{ESC}")  # 关掉可能出现的快速搜索下拉
-            time.sleep(0.5)
             title = win32gui.GetWindowText(hwnd)
-            if code in title:
+            if (code + ".BZJ") in title:
                 log("  切换成功(第%d次)" % (attempt + 1))
                 break
             log("  第%d次切换未生效: %s" % (attempt + 1, title[:45]))
-        if code not in title:
+        if (code + ".BZJ") not in title:
             log("  键入无效, 尝试 F9")
             if not ensure_fg(hwnd):
                 raise RuntimeError("F9 前前台丢失")
             send_keys("{F9}")
             time.sleep(6)
             title = win32gui.GetWindowText(hwnd)
-            if code not in title:
+            if (code + ".BZJ") not in title:
                 raise RuntimeError("%s: 无法切到深度资料页 (%s)" % (code, title[:50]))
     # 确保在「业绩走势」子页(有 10x5 数据表格)
     if not uia_table_rows(hwnd):
@@ -267,7 +282,10 @@ def main():
     push = "--no-push" not in sys.argv and not dry
     hwnd = ifind_hwnd()
     log("iFinD 窗口: %s" % win32gui.GetWindowText(hwnd)[:50])
-    for code in PRODUCTS:
+    codes = list(PRODUCTS)
+    if "--only" in sys.argv:
+        codes = [sys.argv[sys.argv.index("--only") + 1]]
+    for code in codes:
         export_one(hwnd, code)
     if dry:
         log("[dry-run] 导出完成, 不写库")
@@ -278,7 +296,7 @@ def main():
     spec.loader.exec_module(un)
     hist = un.load_history()
     hist = un.import_excel(EXPORT_DIR, hist)
-    for k in ("ZY0049", "ZY0053"):
+    for k in PRODUCTS:
         log("%s 全量 %d 条, 最新 %s" % (k, len(hist[k]), hist[k][-1]))
     (BASE / "nav-history.json").write_text(
         json.dumps(hist, ensure_ascii=False, indent=1), encoding="utf-8")

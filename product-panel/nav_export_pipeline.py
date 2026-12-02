@@ -1,0 +1,299 @@
+# -*- coding: utf-8 -*-
+"""产品净值「导出 Excel → 导入 → 发布」闭环脚本 (2026-12-02 老板拍板路线)。
+
+链路:
+  1. iFinD 客户端: 逐只产品切到「保险资管-深度资料 → 业绩走势」
+  2. 点数据表格右上角「导出」图标 → 文件下载框 → 点「打开」
+     (注意: 「下载」按钮实测不落盘, 「打开」会把文件写到 iFinD\\tmp\\ 并拉起 WPS)
+  3. 从 D:\\同花顺软件\\iFinD\\tmp\\业绩表现(CODE).xls 取件 → ifind_exports/
+  4. update_nav.import_excel 导入全量历史 → calc_metrics → 写 nav-data.json
+  5. (默认) 调 onepager_update.py --no-nav 同步页面并发布
+
+用法:
+  py nav_export_pipeline.py              # 完整闭环(会发布)
+  py nav_export_pipeline.py --dry-run    # 只导出+导入校验, 不写库不发布
+  py nav_export_pipeline.py --no-push    # 写库但不发布
+
+前置: iFinD 客户端已启动并登录; 运行时会占用鼠标约 2 分钟。
+坑位记录见 memory/L4_knowledge/pitfalls/ifind-cef-ocr-nav-scraping.md
+"""
+import ctypes
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import time
+import win32con
+import win32gui
+from datetime import datetime
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+BASE = Path(__file__).parent
+SITE = BASE.parent
+EXPORT_DIR = BASE / "ifind_exports"
+IFIND_TMP = Path(r"D:\同花顺软件\iFinD\tmp")
+PRODUCTS = {"ZY0049": "中邮资管价值策略1号", "ZY0053": "中邮资管红利质量量化选股策略"}
+WPS_TITLE = "业绩表现(%s).xls - WPS Office"
+
+u = ctypes.windll.user32
+u.SetProcessDPIAware()  # 必须: 否则 SetCursorPos/GetWindowRect 被 DPI 虚拟化, 坐标全偏
+
+
+def log(msg):
+    print("[%s] %s" % (datetime.now().strftime("%H:%M:%S"), msg), flush=True)
+
+
+def ifind_hwnd():
+    found = []
+
+    def cb(h, _):
+        t = win32gui.GetWindowText(h)
+        if "iFinD - " in t and win32gui.IsWindowVisible(h):
+            found.append(h)
+        return True
+
+    win32gui.EnumWindows(cb, found)
+    if not found:
+        raise RuntimeError("找不到 iFinD 主窗口(客户端未运行?)")
+    return found[0]
+
+
+def ensure_fg(hwnd):
+    """AttachThreadInput 强制置前 + 最大化, 最多重试 3 次。"""
+    for _ in range(3):
+        fg = u.GetForegroundWindow()
+        if fg == hwnd:
+            return True
+        fg_t = u.GetWindowThreadProcessId(fg, None)
+        t_t = u.GetWindowThreadProcessId(hwnd, None)
+        u.AttachThreadInput(fg_t, t_t, True)
+        win32gui.ShowWindow(hwnd, win32con.SW_MAXIMIZE)
+        u.SetForegroundWindow(hwnd)
+        u.BringWindowToTop(hwnd)
+        u.AttachThreadInput(fg_t, t_t, False)
+        time.sleep(0.8)
+    return u.GetForegroundWindow() == hwnd
+
+
+def click(x, y):
+    u.SetCursorPos(x, y)
+    time.sleep(0.25)
+    u.mouse_event(0x0002, 0, 0, 0, 0)
+    time.sleep(0.1)
+    u.mouse_event(0x0004, 0, 0, 0, 0)
+    time.sleep(0.3)
+
+
+def uia_table_rows(hwnd):
+    """当前页 10x5 净值表格 → [[date,nav,...], ...] 或 None"""
+    from pywinauto import Application
+
+    app = Application(backend="uia").connect(handle=hwnd)
+    win = app.window(handle=hwnd)
+    for t in win.descendants(control_type="Table"):
+        items = [it.window_text() for it in t.descendants(control_type="DataItem")
+                 if it.window_text().strip()]
+        if len(items) == 50 and items[0].startswith("20"):
+            return [items[i:i + 5] for i in range(0, 50, 5)]
+    return None
+
+
+def ocr_texts(img):
+    from rapidocr_onnxruntime import RapidOCR
+    import numpy as np
+
+    res, _ = RapidOCR()(np.array(img))
+    return [(round(sum(p[1] for p in it[0]) / 4), round(sum(p[0] for p in it[0]) / 4), it[1].strip())
+            for it in (res or [])]
+
+
+def locate_export_icon(hwnd):
+    """OCR 找『数据表格』标题行 y, 再像素扫描该条右侧 2600-2892 的深色小图标。
+
+    2026-12-02 实测: 窗口最大化(2904x1740)时图标在 (2791-2813, 933-954)。
+    """
+    from PIL import ImageGrab
+    import numpy as np
+
+    shot = ImageGrab.grab()
+    y_hdr = None
+    for y, x, t in ocr_texts(shot.crop((400, 850, 1400, 1050))):
+        if t == "数据表格":
+            y_hdr = y + 850
+            break
+    if y_hdr is None:
+        raise RuntimeError("页面上找不到『数据表格』标题")
+    band = np.array(shot.convert("L"))[y_hdr - 30:y_hdr + 30, 2300:2892]
+    colsum = (band < 140).sum(axis=0)
+    runs, start = [], None
+    for i, v in enumerate(colsum):
+        if v and start is None:
+            start = i
+        elif not v and start is not None:
+            runs.append((start, i))
+            start = None
+    if start is not None:
+        runs.append((start, len(colsum)))
+    # 取最右侧、宽度 8-80px 的区间(表头数值列在最左侧, 图标在行尾)
+    runs = [r for r in runs if 8 <= r[1] - r[0] <= 80]
+    if not runs:
+        raise RuntimeError("数据表格标题行右侧未找到导出图标")
+    s, e = runs[-1]
+    ys, xs = np.where(band[:, s:e] < 140)
+    cy = y_hdr - 30 + int(ys.mean())
+    cx = 2300 + (s + e) // 2
+    return cx, cy
+
+
+def wait_dialog_open(timeout=15):
+    """OCR 检测『文件下载』对话框 (2026-12-02: 小条裁剪 OCR 会失败, 必须整块裁)"""
+    from PIL import ImageGrab
+
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        texts = ocr_texts(ImageGrab.grab().crop((700, 400, 2150, 700)))
+        if any("文件下载" in t for _, _, t in texts):
+            return True
+        time.sleep(1)
+    return False
+
+
+def locate_dialog_button(label, shot=None):
+    """在文件下载对话框整块区域 OCR 找按钮中心坐标"""
+    from PIL import ImageGrab
+
+    shot = shot or ImageGrab.grab()
+    for y, x, t in ocr_texts(shot.crop((700, 400, 2150, 1250))):
+        if t.strip() == label:
+            return x + 700, y + 400
+    return None
+
+
+def export_one(hwnd, code):
+    from pywinauto.keyboard import send_keys
+
+    if not ensure_fg(hwnd):
+        raise RuntimeError("%s: 前台被占, 放弃按键(防误输入)" % code)
+    title = win32gui.GetWindowText(hwnd)
+    if code in title:
+        log("  已在 %s 页, 不重复键入" % code)
+    else:
+        log("  切 %s..." % code)
+        for attempt in range(3):
+            if not ensure_fg(hwnd):
+                raise RuntimeError("键入前前台丢失")
+            click(1400, 500)  # 点页面中部让 CEF 获得键盘焦点
+            time.sleep(0.4)
+            for ch in code:
+                send_keys(ch, pause=0.08)
+            time.sleep(0.6)
+            send_keys("{ENTER}")
+            time.sleep(5)
+            send_keys("{ESC}")  # 关掉可能出现的快速搜索下拉
+            time.sleep(0.5)
+            title = win32gui.GetWindowText(hwnd)
+            if code in title:
+                log("  切换成功(第%d次)" % (attempt + 1))
+                break
+            log("  第%d次切换未生效: %s" % (attempt + 1, title[:45]))
+        if code not in title:
+            log("  键入无效, 尝试 F9")
+            if not ensure_fg(hwnd):
+                raise RuntimeError("F9 前前台丢失")
+            send_keys("{F9}")
+            time.sleep(6)
+            title = win32gui.GetWindowText(hwnd)
+            if code not in title:
+                raise RuntimeError("%s: 无法切到深度资料页 (%s)" % (code, title[:50]))
+    # 确保在「业绩走势」子页(有 10x5 数据表格)
+    if not uia_table_rows(hwnd):
+        log("  当前不在业绩走势页, 点左导航")
+        for cx, cy in ((150, 558), (170, 352)):
+            if not ensure_fg(hwnd):
+                raise RuntimeError("点导航前前台丢失")
+            click(cx, cy)
+            time.sleep(5)
+            if uia_table_rows(hwnd):
+                break
+        if not uia_table_rows(hwnd):
+            raise RuntimeError("%s: 业绩走势页打开失败" % code)
+    # 点导出图标 (前台被抢会点空, 重试一次)
+    ok_dialog = False
+    for attempt in range(2):
+        ix, iy = locate_export_icon(hwnd)
+        log("  导出图标 @(%d,%d) 尝试%d" % (ix, iy, attempt + 1))
+        if not ensure_fg(hwnd):
+            raise RuntimeError("点导出前前台丢失")
+        click(ix, iy)
+        if wait_dialog_open():
+            ok_dialog = True
+            break
+    if not ok_dialog:
+        raise RuntimeError("%s: 文件下载对话框未出现" % code)
+    # 「下载」按钮不落盘(2026-12-02 实测), 必须点「打开」
+    btn = locate_dialog_button("打开")
+    if not btn:
+        raise RuntimeError("%s: 对话框里找不到『打开』按钮" % code)
+    click(*btn)
+    src = IFIND_TMP / ("业绩表现(%s).xls" % code)
+    prev = -1
+    for _ in range(30):
+        if src.exists():
+            size = src.stat().st_size
+            if size > 1000 and size == prev:  # 等文件写完并稳定
+                break
+            prev = size
+        time.sleep(1)
+    if not src.exists() or src.stat().st_size <= 1000:
+        raise RuntimeError("%s: 等待 tmp 导出件写完超时(0字节或不存在)" % code)
+    dst = EXPORT_DIR / src.name
+    shutil.copy2(src, dst)
+    log("  取件成功: %s (%d 字节)" % (dst.name, dst.stat().st_size))
+    h = win32gui.FindWindow("XLMAIN", WPS_TITLE % code)
+    if h:
+        u.PostMessageW(h, 0x0010, 0, 0)  # WM_CLOSE, 不修改不会弹保存
+        time.sleep(1.5)
+    try:
+        src.unlink()
+    except OSError:
+        pass
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    push = "--no-push" not in sys.argv and not dry
+    hwnd = ifind_hwnd()
+    log("iFinD 窗口: %s" % win32gui.GetWindowText(hwnd)[:50])
+    for code in PRODUCTS:
+        export_one(hwnd, code)
+    if dry:
+        log("[dry-run] 导出完成, 不写库")
+        return
+    # 导入 + 重算
+    spec = importlib.util.spec_from_file_location("un", BASE / "update_nav.py")
+    un = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(un)
+    hist = un.load_history()
+    hist = un.import_excel(EXPORT_DIR, hist)
+    for k in ("ZY0049", "ZY0053"):
+        log("%s 全量 %d 条, 最新 %s" % (k, len(hist[k]), hist[k][-1]))
+    (BASE / "nav-history.json").write_text(
+        json.dumps(hist, ensure_ascii=False, indent=1), encoding="utf-8")
+    data = un.calc_metrics(hist)
+    (BASE / "nav-data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    log("nav-data.json 已刷新: %s" % data["updated"])
+    if push:
+        log("调用 onepager_update.py --no-nav 发布...")
+        r = subprocess.run([sys.executable,
+                            r"D:\cloude code\中邮国新合作产品\scripts\onepager_update.py", "--no-nav"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        tail = ((r.stdout or "") + (r.stderr or ""))[-600:]
+        log("发布退出码 %d\n%s" % (r.returncode, tail))
+    log("[ok] 闭环完成")
+
+
+if __name__ == "__main__":
+    main()

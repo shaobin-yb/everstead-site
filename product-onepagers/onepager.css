@@ -78,42 +78,12 @@ table.cmp th, table.cmp td { padding: .42rem .6rem; border: 1px solid var(--bord
 table.cmp thead th { background: var(--inner); color: var(--deep); font-weight: 700; }
 table.cmp td.rowk { text-align: left; background: var(--pale); font-weight: 600; color: var(--muted); width: 8rem; }
 table.cmp td.me { color: var(--primary); font-weight: 700; }
-.up { color: #B93A32; }        /* 红涨: A股惯例 */
-.down { color: #1E8449; }      /* 绿跌 */
-
-/* 历史回测 */
-.bt-head { display: flex; justify-content: space-between; align-items: baseline;
-  font-size: .8rem; color: var(--muted); margin-bottom: .55rem; flex-wrap: wrap; gap: .3rem; }
-.bt-head .bt-warn { color: var(--deep); font-size: .74rem; }
-.kpis.bt-kpis .kpi { padding: .8rem .3rem .7rem; }
-.kpis.bt-kpis .kpi .v { font-size: 1.3rem; }
-.kpis.bt-kpis .kpi .v.up { color: #B93A32; }
-.kpis.bt-kpis .kpi .v.down { color: #1E8449; }
-.kpis.bt-kpis .kpi .v.plain { color: var(--text); }
-
-/* 简要观察 */
-.observe { background: var(--pale); border-left: 3px solid var(--primary);
-  border-radius: var(--radius); padding: .7rem .9rem; font-size: .84rem;
-  margin-top: .7rem; color: var(--text); }
-.observe b { color: var(--deep); }
-
-/* 机构参照指数选择 */
-.inst { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-.inst-card { background: #FBF3E0; border: 1px solid var(--border);
-  border-radius: var(--radius); padding: .7rem .85rem; font-size: .84rem; }
-.inst-card h3 { font-size: .88rem; color: var(--deep); margin-bottom: .3rem; }
-.inst-note { font-size: .76rem; color: var(--muted); background: var(--inner);
-  border: 1px solid var(--border); border-radius: var(--radius);
-  padding: .5rem .8rem; margin-top: .6rem; }
 
 /* 曲线 */
 .chart { background: #FBF3E0; border: 1px solid var(--border); border-radius: var(--radius);
   padding: .8rem; }
 .chart svg { width: 100%; height: auto; display: block; }
 .chart .legend { font-size: .76rem; color: var(--muted); margin-top: .3rem; text-align: center; }
-/* 图例项不换行(打印/窄容器下 inline-flex 会被挤成竖排文字) */
-.chart .legend > span { white-space: nowrap; }
-.chart .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem .8rem; align-items: center; }
 
 /* 费用与托管（国新型） */
 .custody { font-size: .86rem; background: #FBF3E0; border: 1px solid var(--border);
@@ -129,49 +99,8 @@ table.cmp td.me { color: var(--primary); font-weight: 700; }
 @media (max-width: 760px) {
   .overview, .facts { grid-template-columns: 1fr 1fr; }
   .kpis { grid-template-columns: repeat(3, 1fr); }
-  .inst { grid-template-columns: 1fr; }
-  table.cmp { font-size: .76rem; }
-  table.cmp th, table.cmp td { padding: .32rem .35rem; }
 }
 @media print {
-  @page { size: A4; margin: 6mm; }
-  body { background: #fff; padding: 0; font-size: 10.5px; }
-  .page { border: none; box-shadow: none; max-width: 100%; padding: 0; }
-  /* 单页 A4 目标: 全面压缩纵向留白 */
-  .head { padding-bottom: .25rem; margin-bottom: .35rem; }
-  .head .corp { font-size: .82rem; }
-  .head .meta { font-size: .68rem; }
-  .pname { margin-bottom: 0; }
-  .pname h1 { font-size: 1.02rem; }
-  .pname .sub { font-size: .72rem; margin-top: .1rem; }
-  .pname .badge { margin-top: .25rem; padding: .08rem .6rem; font-size: .66rem; }
-  h2.sec { margin: .42rem 0 .22rem; font-size: .84rem; padding-left: .45rem; border-left-width: 3px; }
-  .ov-intro { padding: .35rem .55rem; margin-bottom: .3rem; font-size: .72rem; line-height: 1.5; }
-  .overview { gap: .35rem; }
-  .ov-card { padding: .32rem .45rem; font-size: .66rem; line-height: 1.45; }
-  .ov-card h3 { font-size: .72rem; margin-bottom: .12rem; }
-  .facts { gap: .3rem; }
-  .fact { padding: .26rem .38rem; }
-  .fact .k { font-size: .6rem; }
-  .fact .v { font-size: .76rem; margin-top: 0; }
-  .kpis { gap: .3rem; }
-  .kpi { padding: .32rem .18rem .28rem; }
-  .kpi .v { font-size: 1.02rem; }
-  .kpi .k { font-size: .62rem; margin-top: .05rem; }
-  .kpi .n { font-size: .58rem; margin-top: .04rem; }
-  .kpis.bt-kpis .kpi .v { font-size: .96rem; }
-  .bench-note { margin-top: .2rem; font-size: .66rem; }
-  .chart { padding: .3rem; }
-  .chart .legend { font-size: .62rem; margin-top: .15rem; line-height: 1.35; }
-  table.cmp { font-size: .68rem; }
-  table.cmp th, table.cmp td { padding: .2rem .3rem; }
-  .observe { padding: .3rem .5rem; font-size: .66rem; margin-top: .3rem; line-height: 1.45; }
-  .note { margin-top: .45rem; padding-top: .3rem; font-size: .56rem; line-height: 1.4; }
-  .bt-head { font-size: .68rem; margin-bottom: .28rem; }
-  .bt-head .bt-warn { font-size: .62rem; }
-  /* 避免板块被拦腰截断 */
-  .kpis, .facts, .overview, table.cmp, .chart, .observe { break-inside: avoid; }
-  h2.sec { break-after: avoid; }
-  /* 站点悬浮导航不进正式材料 */
-  #fab-nav, .nav-fab { display: none !important; }
+  body { background: #fff; padding: 0; }
+  .page { border: none; box-shadow: none; }
 }

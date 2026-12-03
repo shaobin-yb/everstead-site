@@ -263,11 +263,11 @@ def elf_switch(hwnd, code):
     for attempt in range(2):
         if not ensure_fg(hwnd):
             raise RuntimeError("精灵触发前前台丢失")
-        click(142, 101)  # 首页
+        click(36, 89)  # 首页
         time.sleep(2.0)
         if not ensure_fg(hwnd):
             raise RuntimeError("精灵触发前前台丢失")
-        click(276, 101)  # 行情(自选报价): 真实页切换后精灵才唤得动
+        click(625, 89)  # 自选股页签(原生行情页, 2026-12-03 起新版页签栏; CEF 页会吞键)
         time.sleep(2.5)
         if not ensure_fg(hwnd):
             raise RuntimeError("键入前前台丢失")

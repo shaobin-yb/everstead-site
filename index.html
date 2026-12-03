@@ -1134,7 +1134,9 @@ var _hmt=_hmt||[];
       var since = '—';
       Object.keys(d.products || {}).forEach(function (code) {
         var p = d.products[code];
-        document.getElementById('pp-nav-' + code).textContent = p.nav.toFixed(4);
+        var navEl = document.getElementById('pp-nav-' + code);
+        if (!navEl) return; // 本面板未收录的产品(如 ZY0001 玖泰1号)只在其一页通展示, 不能因此中断整页脚本
+        navEl.textContent = p.nav.toFixed(4);
         var pct = document.getElementById('pp-pct-' + code);
         pct.textContent = fmt(p.daily_pct);
         pct.className = 'pp-pct ' + (p.daily_pct == null ? '' : p.daily_pct >= 0 ? 'up' : 'down');
@@ -1155,8 +1157,9 @@ var _hmt=_hmt||[];
     var W = 1000, H = 380, padL = 56, padR = 90, padT = 20, padB = 34;
 
     // 汇总所有序列点,按产品日期轴(两产品同频,基准按日期对齐)
-    var prods = Object.keys(d.products || {});
-    if (!prods.length) return;
+    // 只画本图定义了的系列(COLORS), 新产品进数据但未进图时不参与, 也不影响渲染
+    var prods = Object.keys(d.products || {}).filter(function (c) { return !!COLORS[c]; });
+    if (!prods.length || !d.products[prods[0]].nav_series) return;
     var dates = d.products[prods[0]].nav_series.map(function (s) { return s.d; });
     var benchByDate = {};
     (d.benchmark || []).forEach(function (b) { benchByDate[b.date] = b.close; });
@@ -1178,7 +1181,9 @@ var _hmt=_hmt||[];
       return v / bFirst;
     });
 
-    var series = {ZY0049: normSeries('ZY0049'), ZY0053: normSeries('ZY0053'), HS300: bSeries};
+    var series = {};
+    prods.forEach(function (c) { series[c] = normSeries(c); });
+    series.HS300 = bSeries;
     var hasBench = bSeries.some(function (v) { return v != null; });
     if (!hasBench) delete series.HS300;
 

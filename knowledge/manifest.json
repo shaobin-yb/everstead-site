@@ -350,42 +350,6 @@
       "url": null
     },
     {
-      "slug": "insurance-debt-registration-xlsx",
-      "topic": "insurance-debt",
-      "title": "保险债权投资计划登记汇总表(2016-2026)",
-      "type": "xls",
-      "date": "2026-09-07",
-      "desc": "协会产品登记动态公开数据合并整理:3628条登记记录,11年全量(截至2026年7月),Excel可筛选",
-      "tags": [
-        "登记数据",
-        "汇总表",
-        "Excel"
-      ],
-      "original": "保险债权投资计划登记汇总-2016-2026.xlsx",
-      "file": "保险债权投资计划登记汇总-2016-2026.xlsx",
-      "size": 210570,
-      "pages": 0,
-      "url": null
-    },
-    {
-      "slug": "insurance-debt-registration-data",
-      "topic": "insurance-debt",
-      "title": "保险债权投资计划登记数据检索",
-      "type": "html",
-      "date": "2026-09-07",
-      "desc": "3628条登记数据在线检索(2016-2026.07):年份/项目类型/管理人/关键词筛选,规模排序",
-      "tags": [
-        "登记数据",
-        "在线检索",
-        "可视化"
-      ],
-      "original": "insurance-debt-registration-data.html",
-      "file": "insurance-debt-registration-data.html",
-      "size": 766444,
-      "pages": 0,
-      "url": null
-    },
-    {
       "slug": "trust-budget-template",
       "topic": "stay-hungry",
       "title": "信托项目收支预算表",
@@ -401,24 +365,6 @@
       "file": "5-信托项目收支预算表.xlsx",
       "size": 14094,
       "pages": 1,
-      "url": null
-    },
-    {
-      "slug": "debt-plan-company-annual",
-      "topic": "insurance-debt",
-      "title": "各公司债权投资计划年度情况表(2024-2026)",
-      "type": "html",
-      "date": "2026-09-07",
-      "desc": "54-58家公司年度登记/发行缴款/最新存量,2024/2025/2026三年对照,按规模排序",
-      "tags": [
-        "公司情况",
-        "发行缴款",
-        "存量"
-      ],
-      "original": "debt-plan-company-annual.html",
-      "file": "debt-plan-company-annual.html",
-      "size": 21600,
-      "pages": 0,
       "url": null
     },
     {
@@ -582,24 +528,6 @@
       "url": null
     },
     {
-      "slug": "debt-plan-monthly-trend",
-      "topic": "insurance-debt",
-      "title": "债权投资计划月度登记动态(2016-2026)",
-      "type": "html",
-      "date": "2026-09-07",
-      "desc": "每月登记数量/规模/同比,11个年度累计行单独标记,按时间倒序;127个月度数据点",
-      "tags": [
-        "月度动态",
-        "同比",
-        "登记数据"
-      ],
-      "original": "debt-plan-monthly-trend.html",
-      "file": "debt-plan-monthly-trend.html",
-      "size": 26274,
-      "pages": 0,
-      "url": null
-    },
-    {
       "slug": "alm-interpretation",
       "topic": "insurance-alm",
       "title": "《保险公司资产负债管理办法》深度解读",
@@ -633,6 +561,78 @@
       "file": "关于进一步加强具有无固定期限安排债权投资计划登记及自律管理有关工作的通知.pdf",
       "size": 157983,
       "pages": 3,
+      "url": null
+    },
+    {
+      "slug": "debt-plan-monthly-trend",
+      "topic": "insurance-debt",
+      "title": "债权投资计划月度登记动态(2016-2026)",
+      "type": "html",
+      "date": "2026-12-03",
+      "desc": "每月登记数量/规模/同比,11个年度累计行单独标记,按时间倒序;130个月度数据点",
+      "tags": [
+        "月度动态",
+        "同比",
+        "登记数据"
+      ],
+      "original": "debt-plan-monthly-trend.html",
+      "file": "debt-plan-monthly-trend.html",
+      "size": 27083,
+      "pages": 0,
+      "url": null
+    },
+    {
+      "slug": "debt-plan-company-annual",
+      "topic": "insurance-debt",
+      "title": "各公司债权投资计划年度情况表(2024-2026)",
+      "type": "html",
+      "date": "2026-12-03",
+      "desc": "54-58家公司年度登记/发行缴款/最新存量,2024/2025/2026三年对照,2026年更新至10月底,按规模排序",
+      "tags": [
+        "公司情况",
+        "发行缴款",
+        "存量"
+      ],
+      "original": "debt-plan-company-annual.html",
+      "file": "debt-plan-company-annual.html",
+      "size": 21919,
+      "pages": 0,
+      "url": null
+    },
+    {
+      "slug": "insurance-debt-registration-data",
+      "topic": "insurance-debt",
+      "title": "保险债权投资计划登记数据检索",
+      "type": "html",
+      "date": "2026-12-03",
+      "desc": "3680条登记数据在线检索(2016-2026.10):年份/项目类型/管理人/关键词筛选,规模排序",
+      "tags": [
+        "登记数据",
+        "在线检索",
+        "可视化"
+      ],
+      "original": "insurance-debt-registration-data.html",
+      "file": "insurance-debt-registration-data.html",
+      "size": 777584,
+      "pages": 0,
+      "url": null
+    },
+    {
+      "slug": "insurance-debt-registration-xlsx",
+      "topic": "insurance-debt",
+      "title": "保险债权投资计划登记汇总表(2016-2026)",
+      "type": "xls",
+      "date": "2026-12-03",
+      "desc": "协会产品登记动态公开数据合并整理:3680条登记记录,11年全量(截至2026年10月),Excel可筛选",
+      "tags": [
+        "登记数据",
+        "汇总表",
+        "Excel"
+      ],
+      "original": "保险债权投资计划登记汇总-2016-2026.xlsx",
+      "file": "保险债权投资计划登记汇总-2016-2026.xlsx",
+      "size": 213400,
+      "pages": 0,
       "url": null
     }
   ]

@@ -14,7 +14,7 @@ var _hmt=_hmt||[];
 <div class="page">
   <div class="head">
     <div class="corp">中邮保险资产管理有限公司<small>CHINA POST INSURANCE ASSET MANAGEMENT CO., LTD.</small></div>
-    <div class="meta">产品一页通<br>截至 <b>2026-09-08</b> · 净值数据每日自动更新</div>
+    <div class="meta">产品一页通<br>截至 <b id="d-asof">--</b> · 净值数据每日自动更新</div>
   </div>
 
   <div class="pname">
@@ -75,6 +75,8 @@ fetch('../product-panel/nav-data.json', {cache: 'no-store'})
     const fmt = x => (x == null) ? '--' : x;
     document.getElementById('d-nav').textContent = p.nav.toFixed(4);
     document.getElementById('d-date').textContent = p.latest_date;
+    var asof = document.getElementById('d-asof');
+    if (asof) asof.textContent = (d.updated || '').slice(0, 10);
     document.getElementById('d-cum').textContent = (p.cum_return >= 0 ? '+' : '') + p.cum_return.toFixed(2) + '%';
     document.getElementById('d-since').textContent = '自 ' + p.since;
     document.getElementById('d-dd').textContent = p.max_drawdown.toFixed(2) + '%';

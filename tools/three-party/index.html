@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>三方客户情况 · EVERSTEAD</title>
+<style>
+:root{--bg:#03060c;--panel:rgba(10,20,38,.55);--line:rgba(56,189,248,.16);--line-strong:rgba(56,189,248,.45);--cyan:#22d3ee;--blue:#3b82f6;--gold:#C6A15B;--text:#e2ecf7;--muted:#8ba3bd}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.12),transparent),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(198,161,91,.08),transparent);color:var(--text);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 24px 70px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:26px}
+.back:hover{color:var(--cyan)}
+header{border-bottom:1px solid var(--line-strong);padding-bottom:20px;margin-bottom:28px}
+h1{font-size:28px;letter-spacing:2px}
+h1 .n{color:var(--gold)}
+.sub{color:var(--muted);margin-top:10px;font-size:13px;line-height:1.8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:32px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 22px 18px;text-decoration:none;color:var(--text);backdrop-filter:blur(10px);transition:.2s;position:relative}
+.card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.card .ico{font-size:26px;margin-bottom:10px}
+.card .t{font-size:17px;font-weight:600;margin-bottom:8px}
+.card .m{font-size:12.5px;color:var(--muted);line-height:1.8}
+.card .num{color:var(--gold);font-weight:700}
+.card .arrow{position:absolute;right:18px;top:20px;color:var(--cyan);font-size:16px;opacity:.6}
+.sec{margin-bottom:26px}
+.sec h2{font-size:15px;color:var(--cyan);letter-spacing:1px;margin-bottom:12px}
+.dl{display:flex;gap:12px;flex-wrap:wrap}
+.dl a{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 16px;color:var(--text);text-decoration:none;font-size:13px;transition:.2s}
+.dl a:hover{border-color:var(--line-strong)}
+.dl a span{color:var(--muted);font-size:11.5px;margin-left:8px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:12px;color:var(--muted);line-height:2}
+.note b{color:var(--gold);font-weight:600}
+.foot{margin-top:26px;text-align:center;color:rgba(139,163,189,.5);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../../work.html">← 返回工作区</a>
+<header>
+  <h1>三方客户情况 <span class="n">· 信托 / 券商 / 基金销售</span></h1>
+  <div class="sub">名单口径：金融监管总局法人名单（2025年12月末）+ 证监会机构名录（2026年10月） · 保有规模：中基协 2026H1 百强榜 · 编制：2026-12-08</div>
+</header>
+
+<div class="cards">
+  <a class="card" href="信托公司清单_67家_2025年报.html">
+    <div class="ico">🏛️</div>
+    <div class="t">信托公司清单</div>
+    <div class="m"><span class="num">67 家</span>持牌信托公司 · 管理规模（信托资产）/ 净资产 / 注册地 / 办公地 / 监管归属 · 可搜索排序、点击行看详细地址 · 末尾「是否已对接」点击标记</div>
+    <span class="arrow">→</span>
+  </a>
+  <a class="card" href="证券公司清单_151家_2026.html">
+    <div class="ico">📈</div>
+    <div class="t">证券公司清单</div>
+    <div class="m"><span class="num">151 家</span>持牌券商（含资管子公司 30 家单列） · 总资产 / 净资产 / 营收 / 净利 / 代销保有 / 注册地 / 办公地 · 末尾「是否已对接」点击标记</div>
+    <span class="arrow">→</span>
+  </a>
+  <a class="card" href="基金销售公司清单_98家_2026.html">
+    <div class="ico">💰</div>
+    <div class="t">基金销售公司清单</div>
+    <div class="m"><span class="num">98 家</span>纯基金销售公司 = 独立基金销售 89 + 基金销售子公司 9（已剔除银行/券商/保险/期货/咨询） · 权益与非货保有 / 注册地 / 办公地 · 末尾「是否已对接」点击标记</div>
+    <span class="arrow">→</span>
+  </a>
+</div>
+
+<div class="sec">
+  <h2>Excel 下载（含下拉标记列）</h2>
+  <div class="dl">
+    <a href="信托公司清单_67家_2025年报.xlsx" download>信托公司清单 67 家 <span>.xlsx</span></a>
+    <a href="券商与基金代销机构清单_2026.xlsx" download>券商 151 家 + 基金销售 98 家 <span>.xlsx · 3 个工作表</span></a>
+  </div>
+</div>
+
+<div class="note">
+  <b>对接标记说明</b>：三份网页清单末尾都有「是否已对接」列，点击单元格即切换（✓ 已对接 / 未对接），可筛选已对接/未对接。标记保存在本机浏览器（localStorage），换设备或清缓存不同步；如需多人共用一份进度，请用 Excel 的下拉列维护。<br>
+  <b>数据口径</b>：信托为母公司口径净资产优先（合并口径另行注明）；券商为 2025 年报合并口径（净利多为归母）；基金销售公司保有规模为中基协 2026 年上半年百强榜（仅 18 家在榜）。所有缺失项以「—」标注，未做估算填充。
+</div>
+<div class="foot">铁蛋整理 · 2026-12-08</div>
+</div>
+</body>
+</html>

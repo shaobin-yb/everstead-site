@@ -45,7 +45,7 @@ PRODUCTS = {
 # 键盘精灵查询词(老板方法: 输名称关键词不输代码; 代码会匹配到别家同号产品)
 ELF_QUERY = {
     "ZY0049": "价值策略1号",
-    "ZY0053": "红利质量",
+    "ZY0053": "中邮资管红利质量",  # 只搜"红利质量"会只命中 ETF, 必须带"中邮资管"前缀 (2026-12-08 实测)
     "ZY0001": "玖泰1号",
 }
 
@@ -355,6 +355,7 @@ def elf_switch(hwnd, code):
 
 def export_one(hwnd, code):
     from pywinauto.keyboard import send_keys
+    from PIL import ImageGrab  # 函数内后续多处使用; 若只在下方分支导入会触发 UnboundLocalError
 
     if not ensure_fg(hwnd):
         raise RuntimeError("%s: 前台被占, 放弃按键(防误输入)" % code)
@@ -391,6 +392,8 @@ def export_one(hwnd, code):
     # 点导出图标 (前台被抢会点空, 重试一次)
     ok_dialog = False
     for attempt in range(2):
+        if not ensure_fg(hwnd):  # 截图 OCR 前确保 iFinD 在最前, 否则截到别的窗口
+            raise RuntimeError("定位导出图标前前台丢失")
         ix, iy = locate_export_icon(hwnd)
         log("  导出图标 @(%d,%d) 尝试%d" % (ix, iy, attempt + 1))
         if not ensure_fg(hwnd):
@@ -410,7 +413,7 @@ def export_one(hwnd, code):
         btn = (1788, 1116)
     before = set(DESKTOP.glob("业绩表现*"))
     click(*btn)
-    src, prev, answered, tick = None, -1, 0, 0
+    src, prev, answered, tick, reclick = None, -1, 0, 0, 0
     t0 = time.time()
     while time.time() - t0 < 60:
         new = [f for f in DESKTOP.glob("业绩表现*") if f not in before]
@@ -441,6 +444,15 @@ def export_one(hwnd, code):
                         break
                 else:
                     raise RuntimeError("%s: 重复文件提示点不掉" % code)
+            elif reclick < 3 and any("文件下载" in t for _, _, t in texts):
+                # 下载框还开着且没落文件 = 首次点击没生效, 重新定位『下载』再点 (2026-12-08 老板实测)
+                b2 = locate_dialog_button("下载")
+                if b2:
+                    reclick += 1
+                    log("  下载框仍在, 重点『下载』第 %d 轮" % reclick)
+                    if not ensure_fg(hwnd):
+                        raise RuntimeError("重点下载前前台丢失")
+                    click(*b2)
         tick += 1
         time.sleep(1)
     if src is None:

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>S基金全景 · 私募股权二级市场 · EVERSTEAD</title>
+<style>
+:root{
+  --bg:#03060c; --panel:rgba(10,20,38,.55); --panel-hover:rgba(14,28,52,.75);
+  --line:rgba(56,189,248,.16); --line-strong:rgba(56,189,248,.45);
+  --cyan:#22d3ee; --blue:#3b82f6; --violet:#8b5cf6;
+  --green:#34d399; --orange:#fb923c; --rose:#f43f5e;
+  --gold:#C6A15B; --gold-bright:#E3C98F;
+  --text:#e2ecf7; --muted:#7d92ad;
+  --glow:0 0 24px rgba(34,211,238,.25); --glow-gold:0 0 24px rgba(198,161,91,.28);
+  --mono:'JetBrains Mono','Cascadia Mono','Consolas','Courier New',ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+body{font-family:'Microsoft YaHei','PingFang SC','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+h1,h2,h3,h4{text-wrap:balance}
+p,li{text-wrap:pretty}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(1100px 600px at 75% -10%, rgba(198,161,91,.13), transparent 60%),
+  radial-gradient(900px 500px at -10% 110%, rgba(59,130,246,.12), transparent 60%),
+  linear-gradient(rgba(198,161,91,.045) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(198,161,91,.045) 1px, transparent 1px), var(--bg);
+  background-size:auto,auto,44px 44px,44px 44px,auto;
+  mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, #000 55%, transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, #000 55%, transparent 100%)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 24px 56px}
+
+.topbar{display:flex;align-items:center;gap:14px;padding:22px 0 0}
+.topbar .logo{width:40px;height:40px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--gold),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#03101f;box-shadow:var(--glow-gold);font-family:var(--mono)}
+.topbar .brand{font-family:var(--mono);font-weight:700;letter-spacing:.28em;font-size:15px}
+.topbar .brand em{font-style:normal;background:linear-gradient(90deg,var(--gold-bright),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.topbar .back{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:rgba(10,20,38,.4);transition:border-color .25s,color .25s}
+.topbar .back:hover{border-color:var(--line-strong);color:var(--cyan)}
+
+.hero{margin:40px 0 6px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--gold-bright);margin-bottom:14px}
+.hero h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:.02em;line-height:1.25}
+.hero h1 .hl{background:linear-gradient(90deg,var(--gold-bright),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lede{max-width:860px;font-size:14.5px;line-height:2;color:#b9c9dc;margin-top:16px}
+.lede b{color:var(--gold-bright);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:26px 0 4px}
+.stat{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .25s,background-color .25s}
+.stat:hover{border-color:rgba(198,161,91,.4);background:var(--panel-hover)}
+.stat .v{font-family:var(--mono);font-size:25px;font-weight:700;color:var(--gold-bright);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.stat .v small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+.stat .k{font-size:12.5px;color:var(--text);margin-top:7px;line-height:1.6}
+.stat .s{font-size:10.5px;color:var(--muted);margin-top:5px;font-family:var(--mono);letter-spacing:.03em}
+
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:8px;overflow-x:auto;padding:14px 2px 12px;margin:26px 0 6px;background:rgba(3,6,12,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex-shrink:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(10,20,38,.4);transition:color .2s,border-color .2s,background-color .2s}
+.nav a:hover{color:var(--cyan);border-color:var(--line-strong)}
+.nav a.active{color:var(--gold-bright);border-color:rgba(198,161,91,.55);background:rgba(198,161,91,.1)}
+.nav a:active{transform:scale(.97)}
+
+h2.sec{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;margin:52px 0 20px;border-bottom:1px solid var(--line);scroll-margin-top:80px}
+h2.sec .no{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.18em;background:linear-gradient(90deg,var(--gold-bright),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2.sec .t{font-size:20px;font-weight:700;letter-spacing:.05em}
+h3.sub{font-size:15.5px;font-weight:700;color:var(--cyan);margin:26px 0 12px;letter-spacing:.04em}
+p.body{font-size:14px;line-height:1.95;color:#c3d2e3;margin:10px 0}
+p.body b{color:var(--gold-bright);font-weight:600}
+
+.src-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap;vertical-align:1px;margin-left:4px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{padding:18px 18px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel);transition:border-color .25s,background-color .25s,transform .25s}
+.card:hover{border-color:rgba(198,161,91,.4);background:var(--panel-hover);transform:translateY(-2px)}
+.card .t{font-size:14.5px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card .t .ico{font-size:17px}
+.card .m{font-size:12.8px;color:#a9bed6;line-height:1.85}
+.card .m b{color:var(--text)}
+.card.gold{border-color:rgba(198,161,91,.35)}
+.card.gold:hover{border-color:rgba(198,161,91,.6)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top;line-height:1.7}
+.tbl th{background:rgba(198,161,91,.08);color:var(--gold-bright);font-weight:600;font-size:12.5px;white-space:nowrap}
+.tbl td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr:hover td{background:rgba(34,211,238,.03)}
+
+.note{border-left:3px solid var(--gold);background:rgba(198,161,91,.07);border-radius:0 10px 10px 0;padding:12px 16px;font-size:12.8px;line-height:1.9;color:#bfcedf;margin:14px 0}
+.note b{color:var(--gold-bright)}
+.note.blue{border-left-color:var(--cyan);background:rgba(34,211,238,.06)}
+.note.blue b{color:var(--cyan)}
+
+.tl{position:relative;margin:16px 0 0 6px;padding-left:22px;border-left:1px solid var(--line)}
+.tl .it{position:relative;padding-bottom:16px}
+.tl .it:last-child{padding-bottom:2px}
+.tl .dot{position:absolute;left:-27px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--gold-bright);box-shadow:var(--glow-gold)}
+.tl .d{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.05em}
+.tl .x{font-size:13px;color:#b9c9dc;line-height:1.8;margin-top:3px}
+.tl .x b{color:var(--text)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--gold-bright);border:1px solid rgba(198,161,91,.4);border-radius:999px;padding:4px 12px;background:rgba(198,161,91,.07)}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
+.node{padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:rgba(10,20,38,.65);font-size:12.5px;color:#c3d2e3}
+.node.buyer{border-color:rgba(198,161,91,.55);color:var(--gold-bright)}
+.node.asset{border-color:rgba(34,211,238,.4);color:var(--cyan)}
+.arr{color:var(--muted);font-family:var(--mono);font-size:12px}
+.arr small{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.03em}
+
+.bar-row{display:grid;grid-template-columns:132px 1fr 128px;gap:12px;align-items:center;margin:9px 0;font-size:12.5px;color:#b9c9dc}
+.bar{height:10px;border-radius:6px;background:rgba(56,189,248,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:6px}
+.bar-row .val{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--text);text-align:right;font-size:12px}
+
+.calc{display:grid;gap:14px;padding:18px;border:1px solid rgba(198,161,91,.35);border-radius:14px;background:var(--panel);margin:16px 0}
+.calc .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:#b9c9dc}
+.calc input[type=number]{width:150px;background:rgba(3,6,12,.65);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px 10px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px}
+.calc input[type=number]:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.calc input[type=range]{flex:1;min-width:180px;accent-color:var(--gold-bright)}
+.calc .disc-v{font-family:var(--mono);color:var(--gold-bright);font-size:15px;font-weight:700;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.calc .out{font-size:13.5px;background:rgba(198,161,91,.09);border:1px solid rgba(198,161,91,.35);border-radius:10px;padding:13px 15px;line-height:2;color:#d5e0ec}
+.calc .out b{font-family:var(--mono);color:var(--gold-bright);font-size:16px;font-variant-numeric:tabular-nums;margin:0 2px}
+.calc .out .muted{color:var(--muted);font-size:12px}
+
+.check{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px;margin:12px 0}
+.check li{list-style:none;padding:7px 0 7px 26px;position:relative;font-size:13px;color:#b9c9dc;line-height:1.7;border-bottom:1px dashed rgba(56,189,248,.1)}
+.check li::before{content:'▢';position:absolute;left:2px;top:6px;color:var(--gold-bright);font-family:var(--mono)}
+.check li b{color:var(--text)}
+
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.step{font-size:12.5px;color:#c3d2e3;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(10,20,38,.5)}
+.step .n{font-family:var(--mono);color:var(--gold-bright);margin-right:6px;font-size:11px}
+.step-arr{color:var(--muted);font-family:var(--mono);font-size:11px}
+
+.src-list{margin:12px 0;padding-left:2px}
+.src-list li{list-style:none;padding:9px 0;border-bottom:1px dashed rgba(56,189,248,.1);font-size:12.8px;line-height:1.8;color:#a9bed6}
+.src-list li b{color:var(--text)}
+.src-list a{color:var(--cyan);word-break:break-all}
+.src-list a:hover{text-decoration:underline}
+.src-list .tag{font-family:var(--mono);font-size:10px;color:var(--gold-bright);border:1px solid rgba(198,161,91,.35);border-radius:4px;padding:1px 6px;margin-right:8px;white-space:nowrap}
+
+.foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);text-align:center;line-height:2.2}
+
+@media (max-width:640px){
+  .wrap{padding:0 16px 44px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat .v{font-size:20px}
+  .bar-row{grid-template-columns:96px 1fr 96px;font-size:11.5px}
+  .tbl{font-size:12px}
+  h2.sec .t{font-size:17px}
+}
+</style>
+<script>
+var _hmt=_hmt||[];
+(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?1d958a32a6588643ee6e67da344c7693";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();
+</script>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="logo">SF</div>
+    <div class="brand">SECONDARY FUND · <em>S基金全景</em></div>
+    <a class="back" href="../../work.html">← 返回工作区</a>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">PRIVATE EQUITY SECONDARY MARKET · 规则 / 数据 / 实务</div>
+    <h1>S 基金 <span class="hl">全景知识板块</span></h1>
+    <p class="lede">
+      S 基金不是一种法定产品类别，而是一类投资策略——<b>专门从其他投资人手里接手已设立的私募基金份额或底层资产</b>，是私募股权二级市场的核心买方、一二级市场之间的资本「接力者」。本页以中伦文德《S基金：规则梳理与实务分析》为骨架，结合执中《中国私募股权二级市场白皮书 2026》、监管试点文件与险资实践案例，把这件事整理成一页：<b>定义 → 监管 → 试点 → 市场数据 → 交易结构 → 定价 → 险资视角 → 风险清单</b>。
+    </p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="v">1,179<small>亿元</small></div>
+      <div class="k">2025 年中国 S 市场交易额，1,114 笔，量价均创历史新高</div>
+      <div class="s">执中《白皮书 2026》</div>
+    </div>
+    <div class="stat">
+      <div class="v">263<small>亿元</small></div>
+      <div class="k">2025 年险资 S 交易规模，约占金融机构买方四分之三</div>
+      <div class="s">执中《白皮书 2026》</div>
+    </div>
+    <div class="stat">
+      <div class="v">41<small>%</small></div>
+      <div class="k">2026H1 新增备案 S 基金中险资 LP 出资占比，此前两年仅约 3%</div>
+      <div class="s">执中《白皮书 2026》</div>
+    </div>
+    <div class="stat">
+      <div class="v">1.06<small>亿元</small></div>
+      <div class="k">2025 年平均单笔交易额（2024 年 2.73 亿），交易趋向小额化</div>
+      <div class="s">执中《白皮书 2026》</div>
+    </div>
+    <div class="stat">
+      <div class="v">57.6<small>%</small></div>
+      <div class="k">Late-S（成熟期份额）占 2025 年交易金额比重，最具流动性</div>
+      <div class="s">执中《白皮书 2026》</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <a href="#s1" class="active">01 定义</a>
+    <a href="#s2">02 监管框架</a>
+    <a href="#s3">03 试点平台</a>
+    <a href="#s4">04 市场数据</a>
+    <a href="#s5">05 交易结构</a>
+    <a href="#s6">06 定价估值</a>
+    <a href="#s7">07 险资视角</a>
+    <a href="#s8">08 风险清单</a>
+    <a href="#s9">09 来源口径</a>
+  </div>
+
+  <!-- ============ 01 定义 ============ -->
+  <h2 class="sec" id="s1"><span class="no">01</span><span class="t">什么是 S 基金</span></h2>
+
+  <p class="body">
+    「S」取自英文 <b>Secondary</b>（二手／二级）。这里的「二级」不是股票买卖的二级市场，而是指<b>私募股权投资的二次转让市场</b>——一级市场是新设一只基金去投资企业；S 市场则是把<b>已经存在的基金份额或底层资产</b>，转手卖给别人。<span class="src-tag">公众号原文</span>
+  </p>
+
+  <div class="note">
+    <b>业界公认表述：</b>S 基金（Secondary Fund），全称私募股权二级市场基金，是指参与已设立私募基金投资标的以及份额投资的基金，是一类<b>专门从投资者手中收购另类资产基金份额、投资组合或出资承诺</b>的基金产品。与之相对的是「私募基金份额二级交易市场」——S 基金是该市场最主要、最活跃的买方力量。<span class="src-tag">公众号原文</span>
+  </div>
+
+  <h3 class="sub">本质：交易对手是「其他投资人」，不是企业</h3>
+  <table class="tbl">
+    <thead><tr><th></th><th>普通 PE / VC 基金</th><th>S 基金</th></tr></thead>
+    <tbody>
+      <tr><td><b>交易对手</b></td><td>被投企业（增资入股）</td><td>持有基金份额的<b>其他投资人</b>（原 LP 或原基金）</td></tr>
+      <tr><td><b>资金去向</b></td><td>直接投向企业</td><td>支付给份额卖方，或购买原基金底层资产</td></tr>
+      <tr><td><b>入场时点</b></td><td>基金募集即入场（盲池）</td><td>基金投资中后期入场，底层资产多已确定</td></tr>
+      <tr><td><b>现金流曲线</b></td><td>J 曲线：先深负后转正，回收慢</td><td>J 曲线被显著钝化：入场即接近回收期，较快产生正向现金流</td></tr>
+      <tr><td><b>定价基础</b></td><td>企业估值</td><td>基金 NAV（净值）的比例／倍数，通常带流动性折扣</td></tr>
+      <tr><td><b>核心风险</b></td><td>盲池风险、早期项目失败</td><td>估值与信息不对称、GP 配合度、份额流动性</td></tr>
+    </tbody>
+  </table>
+  <p class="body">
+    <b>判断标准：</b>看投资策略是否以「受让二手私募基金份额／底层资产」为核心，<b>而不是看名称</b>——叫 S 基金的不一定是，不叫的也可能在做 S 策略。<span class="src-tag">公众号原文</span>
+  </p>
+
+  <h3 class="sub">名称由来与国内简史</h3>
+  <div class="tl">
+    <div class="it"><span class="dot"></span><div class="d">1984</div><div class="x">全球首只 S 基金诞生——美国 <b>Venture Capital Fund of America</b>；海外 PE 二级市场始于 20 世纪 80 年代</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2008 前后</div><div class="x">外资 S 机构（如 <b>LGT、TR 资本</b>）开始关注中国二手份额机会</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2013 之后</div><div class="x">国内母基金试水 <b>「P + S + D」</b>策略（一级 + 二手 + 直投）</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2017</div><div class="x">「S 基金」概念逐渐为国内容资人所熟知</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2020</div><div class="x">行业普遍称为<b>「中国 S 基金元年」</b>——资管新规落地、基金到期潮叠加、流动性收紧共同催化<span class="src-tag">公众号原文</span></div></div>
+  </div>
+
+  <!-- ============ 02 监管框架 ============ -->
+  <h2 class="sec" id="s2"><span class="no">02</span><span class="t">监管框架：没有专门立法，但有制度供给</span></h2>
+
+  <p class="body">
+    截至目前，我国<b>没有一部以「S 基金」为独立监管对象的全国层面专门立法</b>。但「没有专门管这个产品类别的法」不等于「没有制度供给」——S 基金在两个层面被纳入监管：<span class="src-tag">公众号原文</span>
+  </p>
+
+  <div class="grid">
+    <div class="card gold">
+      <div class="t"><span class="ico">📜</span>第一层：私募基金通用规则</div>
+      <div class="m">作为私募基金的一支，适用私募基金通用性、普遍性的现行法律法规与规章；在中基协完成<b>管理人登记与基金备案</b>，由此在「产品归类」层面被界定为私募基金的一种策略类型。</div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">🏛️</span>第二层：区域性股权市场试点</div>
+      <div class="m">作为份额转让／S 交易市场的买方，依托<b>区域性股权市场份额转让试点</b>这一专项基础设施开展交易；北京、上海等地针对份额转让出台了专门规定。</div>
+    </div>
+  </div>
+
+  <h3 class="sub">谁来界定？四层主体</h3>
+  <table class="tbl">
+    <thead><tr><th>主体</th><th>角色</th><th>标志性动作</th></tr></thead>
+    <tbody>
+      <tr><td><b>国务院 / 国办</b></td><td>顶层政策定调</td><td>《促进政府投资基金高质量发展的指导意见》（国办发〔2025〕1号）首次在顶层文件中点名「鼓励发展私募股权二级市场基金（S基金）」</td></tr>
+      <tr><td><b>中国证监会</b></td><td>行政监管</td><td>批复份额转让试点、在政策文件中写入「发展 S 基金」、对私募基金整体实施登记备案监管</td></tr>
+      <tr><td><b>基金业协会（AMAC）</b></td><td>自律管理</td><td>管理人登记与基金备案——S 基金须在此登记备案，被界定为私募基金的一种策略类型</td></tr>
+      <tr><td><b>区域性股权市场运营机构</b></td><td>操作性界定</td><td>北京股权交易中心、上海股权托管交易中心等，通过业务规则对「S 基金份额转让」这一具体交易行为作出操作性界定</td></tr>
+    </tbody>
+  </table>
+  <p class="body" style="font-size:12.5px;color:var(--muted)">来源：公众号原文整理（仲文德 汤悦月）</p>
+
+  <h3 class="sub">政策时间线</h3>
+  <div class="tl">
+    <div class="it"><span class="dot"></span><div class="d">2020-07-15</div><div class="x">国务院常务会议决定：在区域性股权市场开展<b>股权投资和创业投资份额转让试点</b></div></div>
+    <div class="it"><span class="dot"></span><div class="d">2020-12-10</div><div class="x">证监会批复<b>北京股权交易中心</b>开展试点（全国首家）</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2021-06-21</div><div class="x">北京市地方金融监管局等六部门联合发布<b>《关于推进股权投资和创业投资份额转让试点工作的指导意见》</b>，首次以地方政府文件形式提供制度依据（含国资转让、工商变更、份额质押）</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2021-11</div><div class="x">证监会批复<b>上海股权托管交易中心</b>开展试点（落实《浦东引领区意见》）</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2022</div><div class="x">上海六部门发布<b>沪金监〔2022〕120号</b>《关于支持上海股权托管交易中心开展私募股权和创业投资份额转让试点工作的若干意见》</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2025</div><div class="x"><b>国办发〔2025〕1号</b>（「国办一号文」）明确「鼓励发展私募股权二级市场基金（S基金）、并购基金等」</div></div>
+    <div class="it"><span class="dot"></span><div class="d">2026</div><div class="x">政府工作报告进一步提出「<b>拓展私募股权和创投基金退出渠道</b>」<span class="src-tag">21财经</span></div></div>
+  </div>
+
+  <!-- ============ 03 试点平台 ============ -->
+  <h2 class="sec" id="s3"><span class="no">03</span><span class="t">试点平台与国资交易</span></h2>
+
+  <p class="body">份额转让试点目前覆盖：</p>
+  <div class="chips">
+    <span class="chip">北京</span><span class="chip">上海</span><span class="chip">浙江</span><span class="chip">广东</span><span class="chip">江苏</span><span class="chip">安徽</span><span class="chip">天津</span><span class="chip">四川</span><span class="chip">厦门</span>
+  </div>
+  <p class="body" style="font-size:12px;color:var(--muted)">试点地区以公众号原文披露为准；北京 2020-12 首家批复、上海 2021-11 批复。<span class="src-tag">公众号原文</span></p>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card gold">
+      <div class="t"><span class="ico">🏦</span>北京：11 项规则体系</div>
+      <div class="m">
+        2021 年北京股权交易中心建立由 <b>11 项基金份额转让规则</b>组成的自律规则体系，核心三项：《份额转让平台业务规则（试行）》《登记业务规则（试行）》《投资者适当性管理规则（试行）》，覆盖业务、登记、适当性、中介、信披、资金结算、风控、突发事件、风险隔离、客户投诉、系统安全等环节。<br><br>
+        <b>国资路径</b>：支持各类国资相关基金份额进场转让；简化审批流程、市场化确定价格，<b>首次转让报价以评估或估值结果为基准</b>；探索份额出质登记试点。<br><br>
+        <b>激励政策</b>：在京设立并备案的 S 基金，实际投资 30 亿（含）–50 亿元给予一次性资金支持 <b>1,000 万元</b>；50 亿元（含）以上 <b>1,500 万元</b>；明确鼓励<b>银行理财、券商、保险资管、信托公司</b>等参与受让优质份额。<span class="src-tag">北京金管局</span>
+      </div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">🏛️</span>上海：体量全国首位</div>
+      <div class="m">
+        沪金监〔2022〕120号围绕国资转让、工商变更、权属质押、行业规范、组织保障支持各类主体参与。<br><br>
+        截至 2026-05-19，上海私募股权和创业投资份额转让平台累计上线 <b>199 笔</b>基金份额，交易总金额约 <b>345.68 亿元</b>；完成 <b>89 单</b>份额质押业务，融资金额 <b>224.87 亿元</b>；2025 年累计交易融资金额超 100 亿元。<span class="src-tag">证券时报</span><br><br>
+        2025-12 落地国内<b>首单进场交易的 GP 主导型 S 交易</b>（方广资本发起的接续基金）；上海国资正酝酿国资基金份额转让细则，拟允许<b>阶梯调价</b>（批准方案时同步批准未征集到受让方情形下的调价幅度与下限）。<span class="src-tag">凤凰网</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">平台案例（为何国资必须走「公开、公允、全程留痕」）</h3>
+  <div class="grid">
+    <div class="card">
+      <div class="t"><span class="ico">💰</span>上海天使投资引导基金</div>
+      <div class="m">通过平台完成 <b>20 笔</b>交易，回笼约 <b>5.06 亿元</b>并再投新基金。<span class="src-tag">公众号原文</span></div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🏭</span>智集芯基金（2024 场内单笔最大）</div>
+      <div class="m">出资<b>逾 20 亿元</b>受让上海集成电路产业投资基金份额，盘活国资运营资金。<span class="src-tag">公众号原文</span></div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🤝</span>「上海模式」</div>
+      <div class="m">政府引导基金「从 0 到 1」孵化、险资「从 1 到 100」接力——S 基金承接存量份额后，资金继续支持科创企业，畅通「募—投—管—退」闭环。<span class="src-tag">人民网 / 公众号原文</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 04 市场数据 ============ -->
+  <h2 class="sec" id="s4"><span class="no">04</span><span class="t">市场数据：千亿级，量创新高</span></h2>
+
+  <p class="body">
+    中国 S 市场已跨过千亿级门槛。执中《中国私募股权二级市场白皮书 2026》（2026-07-23 发布）显示：2025 年完成交易 <b>1,114 笔</b>、交易金额 <b>1,179 亿元</b>，两项均创历史新高；2026 年上半年完成 <b>416 笔</b>、<b>316 亿元</b>，受估值修复、买卖双方价格预期分化影响，成交阶段性回落。<span class="src-tag">执中白皮书</span>
+  </p>
+
+  <h3 class="sub">交易额走势</h3>
+  <div class="bar-row"><span>2024 全年</span><div class="bar"><i style="width:91.4%"></i></div><span class="val">1,078 亿元</span></div>
+  <div class="bar-row"><span>2025 全年</span><div class="bar"><i style="width:100%"></i></div><span class="val">1,179 亿元</span></div>
+  <div class="bar-row"><span>2026 上半年</span><div class="bar"><i style="width:26.8%"></i></div><span class="val">316 亿元</span></div>
+  <p class="body" style="font-size:11.5px;color:var(--muted)">2024 数据为证券时报口径（395 笔 / 1,078 亿元 / 同比 +46%）；2025-2026 为执中白皮书口径。<span class="src-tag">证券时报 / 执中白皮书</span></p>
+
+  <div class="note blue">
+    <b>⚠️ 统计口径不统一：</b>同一年的市场交易规模，不同机构给出的数字可能相差很大——例如 2024 年证券时报口径 1,078 亿元，而《中国基金报》引用执中 ZERONE 数据为 1,469.06 亿元（2025 年 1,316.91 亿元）。引用时务必标注来源与口径，看趋势比看绝对值更稳。<span class="src-tag">新浪财经 一观大势</span>
+  </div>
+
+  <h3 class="sub">交易结构：LP-led 绝对主流，GP-led 接续加速</h3>
+  <table class="tbl">
+    <thead><tr><th>维度</th><th>2025 数据</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td><b>LP-led</b>（出资人主导份额交易）</td><td class="num">1,105.39 亿元</td><td>交易笔数占全年 <b>95.3%</b>，最成熟、最常态化的流动性解决方案</td></tr>
+      <tr><td><b>GP-led 接续交易</b></td><td class="num">73.19 亿元</td><td>同比 <b>+62.6%</b>；笔数由 21 笔增至 <b>52 笔</b>（+147.6%）；目的从应对到期/DPI 压力延伸至资产重组、优质项目延续、组合主动管理</td></tr>
+      <tr><td><b>Late-S</b>（成熟期份额）</td><td class="num">679.28 亿元</td><td>占全年交易额 <b>57.6%</b>，经营表现成熟、退出预期明确，流动性最好</td></tr>
+      <tr><td><b>Early-S</b>（早期份额）</td><td class="num">183.96 亿元</td><td>占比由 1.1%（12.14 亿元）升至 <b>15.6%</b>，买方投资范围拓宽</td></tr>
+      <tr><td><b>平均单笔</b></td><td class="num">1.06 亿元</td><td>2024 年 2.73 亿 → 2025 年 1.06 亿 → 2026H1 0.76 亿；2026H1 千万元以下交易占比 41.4%</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">谁在买卖：金融机构是最大卖方，险资与国资是核心买方</h3>
+  <div class="grid">
+    <div class="card">
+      <div class="t"><span class="ico">🏢</span>金融机构 · 双向参与</div>
+      <div class="m">作为卖方交易规模 <b>464 亿元</b>居首位，平均单笔 <b>9.3 亿元</b>；作为买方平均单笔 <b>5.9 亿元</b>，承接大体量资产能力最强。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🛡️</span>险资 · 压舱石</div>
+      <div class="m">2024、2025 年交易规模均超 230 亿元，2025 年达 <b>263.0 亿元</b>（+10.6%），约占金融机构买方<b>四分之三</b>；2026H1 仍为金融机构第一大买方。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🏛️</span>国资与引导基金 · 买方扩容</div>
+      <div class="m">买方数量由 2024 年 <b>84 家</b>增至 2025 年 <b>263 家</b>（+179 家），地域呈头部集中。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">📈</span>AMC · 新势力</div>
+      <div class="m">2026H1，AMC 占金融机构买方规模的比例由约 1.4% 升至 <b>34.8%</b>，买方结构由「保险一枝独秀」转向<b>「保险 + AMC 双轮驱动」</b>。</div>
+    </div>
+  </div>
+
+  <h3 class="sub">S 基金募资端：险资成为最大增量</h3>
+  <table class="tbl">
+    <thead><tr><th>期间</th><th>新增备案 S 基金认缴规模</th><th>主要出资方</th><th>险资 LP 出资占比</th></tr></thead>
+    <tbody>
+      <tr><td>2024</td><td class="num">64.46 亿元</td><td>国资主导</td><td class="num">约 3%</td></tr>
+      <tr><td>2025</td><td class="num">51.39 亿元</td><td>引导基金及国资 LP 占 <b>61%</b></td><td class="num">约 3%</td></tr>
+      <tr><td>2026 上半年</td><td class="num">78.66 亿元</td><td>国资 <b>45%</b> + 险资 <b>41%</b></td><td class="num"><b>41%</b></td></tr>
+    </tbody>
+  </table>
+  <p class="body" style="font-size:12px;color:var(--muted)">2025 年至 2026 年上半年共新增备案 S 基金 <b>26 只</b>、备案规模约 <b>130 亿元</b>；资金来源由「国资绝对主导」向「国资 + 险资」跃迁。<span class="src-tag">执中白皮书 / 中国经营网</span></p>
+
+  <h3 class="sub">买什么：中小基金为主，硬科技是主线</h3>
+  <div class="grid">
+    <div class="card">
+      <div class="t"><span class="ico">📦</span>资产供给</div>
+      <div class="m"><b>5 亿元以下</b>中小规模基金占交易主体比重超 <b>70%</b>，1 亿元以下占比稳定在 40% 以上；创投基金与成长基金合计占交易规模约 70%+。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🔬</span>热门赛道（2026H1）</div>
+      <div class="m">生物医药（项目占比 <b>17.0%</b>，2025 年 17.9%）稳居第一，半导体 <b>14.7%</b>、新材料 <b>11.7%</b> 占比提升；电子硬件、人工智能等跻身十大热赛道。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🎯</span>险资偏好与国资不同</div>
+      <div class="m">险资为主的金融机构投向 TOP10 中 6 席为硬科技，590 个项目占 71.2%；<b>生物医药 235 个项目居首</b>（与自身业务相关性高、长周期稳健），国资买方则以半导体居首。</div>
+    </div>
+  </div>
+
+  <!-- ============ 05 交易结构 ============ -->
+  <h2 class="sec" id="s5"><span class="no">05</span><span class="t">交易结构：三种基本打法</span></h2>
+
+  <p class="body">S 交易的两大基本类型是<b>基金份额交易</b>与<b>投资组合交易</b>，在此之上衍生出<b>接续基金</b>等组合结构。<span class="src-tag">Legal 500 / 中伦</span></p>
+
+  <h3 class="sub">① 基金份额交易（LP-led，二手份额）</h3>
+  <div class="flow">
+    <span class="node">目标基金原 LP</span><span class="arr">──份额转让──▶<small>《合伙财产份额转让协议》</small></span><span class="node buyer">S 基金 / 新 LP</span><span class="arr">◀──同意与配合──</span><span class="node asset">GP / 管理人</span>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="m">
+      <b>GP 是决定性角色</b>：基金高度人合性，未经 GP 同意 LP 一般不能自由转让；没有 GP 配合，尽调、登记备案几乎无法开展——交易文件可考虑把 GP 列为签约方。<br>
+      <b>双重尽调</b>：既尽调目标基金及 GP（合规、管理能力、历史业绩），也尽调底层投资组合（类一级市场尽调）；底层企业配合意愿通常较低，多靠陈述与保证兜底。<br>
+      <b>特殊程序</b>：合格投资者认定、新合伙协议备案（中基协）；其他 LP 的<b>优先购买权</b>；卖方具国资背景时还须履行决策、评估、进场等程序。
+    </div>
+  </div>
+
+  <h3 class="sub">② 投资组合交易（Direct Secondary，直投型 S）</h3>
+  <div class="flow">
+    <span class="node asset">原基金</span><span class="arr">──底层股权打包转让──▶<small>《股权转让协议》</small></span><span class="node buyer">S 基金 / 买方</span><span class="arr">──▶</span><span class="node">底层企业组合</span>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="m">
+      交易标的是基金持有的<b>全部或部分底层股权</b>；卖方是基金本身，尽调配合度相对较高。<br>
+      <b>关注点</b>：股权转让限制与程序合规（股东协议、章程、上市前后特殊安排）、非经济性权利（如董事委派权）能否继受；<br>
+      <b>税务风险</b>：若交易估值低于历史高估值融资，可能被税务机关核定股权转让收入，税负承担常成为核心争议。
+    </div>
+  </div>
+
+  <h3 class="sub">③ 接续基金（GP-led Continuation Fund）</h3>
+  <div class="flow">
+    <span class="node asset">原基金（退出期）</span><span class="arr">──出售资产──▶<small>接续投资组合</small></span><span class="node buyer">接续基金（新设）</span>
+  </div>
+  <div class="flow">
+    <span class="node">原 LP</span><span class="arr">──roll-over 转换──▶</span><span class="node buyer">接续基金份额</span><span class="arr">｜</span><span class="node">或 cash-out 现金退出</span>
+  </div>
+  <div class="flow">
+    <span class="node">S 基金（新 LP）</span><span class="arr">──注资──▶</span><span class="node buyer">接续基金</span>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="m">
+      GP 发起设立新接续基金，向原基金购买已投项目股权；原 LP 可选择转换（roll-over）或拿钱退出（cash-out），GP 可借此延长管理周期、规避基金寿命对退出节奏的限制。2025 年国内接续交易 <b>73.19 亿元、52 笔</b>，同比增长 62.6%。<br>
+      <b>利益冲突是本类交易的命门</b>：GP 在交易双方均有重大利益，须向全体 LP 充分披露，LPAC（LP 咨询委员会）可独立聘外部顾问审阅交易必要性、定价估值、接续基金条款（管理费/carry）、意向买方等；复杂交易可聘<b>独立评估师</b>；GP 宜将大部分 carry 冻结（crystallize）转入接续基金以提振信心。<br>
+      <b>LP 选择权条款</b>：参与转换的 LP 常获更优经济条款（reset）；未及时回复的 LP 惯例不视为退出，而是<b>延期并维持原条款（status quo）</b>。行业惯例可参照 ILPA 2019 年《GP 主导型 S 基金重组》指引。<br>
+      <b>单一资产交易</b>（single-asset deal）是只针对单一底层项目的接续特例。
+    </div>
+  </div>
+
+  <h3 class="sub">三种模式对比</h3>
+  <table class="tbl">
+    <thead><tr><th></th><th>份额交易 LP-led</th><th>投资组合交易</th><th>接续基金 GP-led</th></tr></thead>
+    <tbody>
+      <tr><td><b>交易标的</b></td><td>基金份额</td><td>基金持有的底层股权</td><td>底层资产包（转入新基金）</td></tr>
+      <tr><td><b>主导方</b></td><td>卖方 LP</td><td>卖方基金</td><td>GP</td></tr>
+      <tr><td><b>核心文件</b></td><td>份额转让协议 + 修订合伙协议</td><td>股权转让协议 + 加入协议</td><td>接续基金 LPA + 资产收购协议</td></tr>
+      <tr><td><b>定价基础</b></td><td>基金 NAV 比例/倍数</td><td>底层组合估值</td><td>底层组合估值（常需独立评估）</td></tr>
+      <tr><td><b>复杂度</b></td><td>中</td><td>中</td><td>高（利益冲突 + LPAC + 新基金募集）</td></tr>
+      <tr><td><b>2025 市场</b></td><td>笔数占 95.3%</td><td>含于交易统计</td><td>73.19 亿元 / 52 笔</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============ 06 定价估值 ============ -->
+  <h2 class="sec" id="s6"><span class="no">06</span><span class="t">定价与估值：NAV 的几折？</span></h2>
+
+  <p class="body">
+    转让对价通常确定为<b>某特定基准日（最近估值日或最近一期财务报表日）拟转让份额对应基金 NAV 的一定比例或倍数</b>，再按交易背景调整。<span class="src-tag">汉坤</span>
+  </p>
+
+  <h3 class="sub">估值方法</h3>
+  <div class="grid">
+    <div class="card">
+      <div class="t"><span class="ico">🧮</span>自下而上法（主流）</div>
+      <div class="m">对目标基金和投资组合的未来现金流做 <b>DCF 预测</b>，再按基金与 GP 实际情况调整。依赖对底层资产的详细尽调；组合分散时估值难度大；未投资部分还要仰赖 GP 未来投资表现。<b>市场尚未形成统一方法论。</b><span class="src-tag">Legal 500</span></div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🤝</span>弥合分歧的机制</div>
+      <div class="m">借鉴并购：<b>估值调整机制、Earn-out、附条件分期付款</b>；交割前基金若发生收益分配等实质变化，通过<b>对价调整条款</b>处理。<span class="src-tag">Legal 500 / 汉坤</span></div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🏛️</span>国资特殊要求</div>
+      <div class="m">国资份额须履行决策、评估程序并在试点平台公开进场；首次报价以评估/估值为基准。<b>过高折扣可能涉嫌国有资产流失</b>，需统一估值标准；上海正酝酿「阶梯调价」细则以提升成交效率。<span class="src-tag">公众号原文 / 凤凰网</span></div>
+    </div>
+  </div>
+
+  <h3 class="sub">折扣有多深：海外历史参照</h3>
+  <p class="body" style="font-size:12.5px;color:var(--muted)">折扣 ＝ 交易价格 ÷ 基金 NAV。以下为 2006–2014 年全球 2,000 余笔交易的实测（NAV 折价成交），仅供示意。 <span class="src-tag">FOFWEEKLY / 学术研究</span></p>
+  <div class="bar-row"><span>2006–2014 平均</span><div class="bar"><i style="width:86.2%"></i></div><span class="val">NAV 的 86.2%</span></div>
+  <div class="bar-row"><span>2009 金融危机</span><div class="bar"><i style="width:54%"></i></div><span class="val">NAV 的 54%</span></div>
+  <div class="bar-row"><span>2010–2013</span><div class="bar"><i style="width:85%"></i></div><span class="val">84% – 86%</span></div>
+  <div class="bar-row"><span>2014</span><div class="bar"><i style="width:93.4%"></i></div><span class="val">NAV 的 93.4%</span></div>
+  <p class="body" style="font-size:11.5px;color:var(--muted)">研究口径：Nadauld, Taylor, Sensoy &amp; Weisbach (2017)，2006–2014 年 2,000 多笔交易，不同中介统计平均折扣率约 13.8%。<span class="src-tag">虎嗅 / FOFWEEKLY</span></p>
+
+  <h3 class="sub">J 曲线对比（示意图）</h3>
+  <div class="card" style="padding:14px">
+    <svg viewBox="0 0 640 220" width="100%" height="auto" role="img" aria-label="直投PE与S基金累计净现金流示意对比">
+      <defs>
+        <linearGradient id="gA" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7d92ad"/><stop offset="1" stop-color="#22d3ee"/>
+        </linearGradient>
+        <linearGradient id="gB" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#C6A15B"/><stop offset="1" stop-color="#E3C98F"/>
+        </linearGradient>
+      </defs>
+      <line x1="40" y1="160" x2="620" y2="160" stroke="rgba(56,189,248,.25)" stroke-width="1"/>
+      <line x1="40" y1="20" x2="40" y2="180" stroke="rgba(56,189,248,.25)" stroke-width="1"/>
+      <text x="40" y="196" fill="#7d92ad" font-size="10" font-family="monospace">入场</text>
+      <text x="305" y="196" fill="#7d92ad" font-size="10" font-family="monospace">5 年</text>
+      <text x="590" y="196" fill="#7d92ad" font-size="10" font-family="monospace">10 年</text>
+      <text x="12" y="60" fill="#7d92ad" font-size="10" font-family="monospace" transform="rotate(-90 20 60)">累计净现金流</text>
+      <path d="M40,50 C120,60 150,175 240,172 C330,169 420,120 520,55 C560,32 590,22 620,18" fill="none" stroke="url(#gA)" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+      <path d="M300,90 C340,118 370,142 410,128 C470,108 540,58 620,30" fill="none" stroke="url(#gB)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="300" cy="90" r="4" fill="#E3C98F"/>
+      <text x="315" y="86" fill="#E3C98F" font-size="10.5" font-family="monospace">S 基金入场点（基金中后期）</text>
+      <text x="450" y="52" fill="#9fb4c9" font-size="10.5" font-family="monospace">直投 PE（先深负后回正）</text>
+      <text x="470" y="128" fill="#E3C98F" font-size="10.5" font-family="monospace">S 基金（回收快、回撤浅）</text>
+    </svg>
+    <div class="m" style="margin-top:8px;color:var(--muted)">示意：S 基金在基金投资中后期入场，越过 J 曲线底部，投资后较快产生正向现金流；直投 PE 需经历更长「先负后正」周期。<span class="src-tag">原创示意图，非实测数据</span></div>
+  </div>
+
+  <h3 class="sub">受让价格速算</h3>
+  <div class="calc">
+    <div class="row">
+      <span>基金 NAV（万元）</span>
+      <input id="navInput" type="number" value="10000" min="0" step="100" inputmode="decimal">
+    </div>
+    <div class="row">
+      <span>受让价格 / NAV</span>
+      <input id="disc" type="range" min="50" max="100" value="85" step="1">
+      <span class="disc-v" id="discV">85%</span>
+    </div>
+    <div class="out">
+      受让价格 <b id="price">8,500</b> 万元，相对 NAV 折让 <b id="gap">1,500</b> 万元（<span id="gapPct">15%</span>）。<span class="muted">折扣是安全垫，不是收益保证——仍须穿透底层资产判断真实价值。</span>
+    </div>
+  </div>
+
+  <!-- ============ 07 险资视角 ============ -->
+  <h2 class="sec" id="s7"><span class="no">07</span><span class="t">险资视角：为什么是「双向奔赴」</span></h2>
+
+  <p class="body">
+    对保险资金而言，S 基金提供了一种更契合自身禀赋的配置选项：<b>久期长、容忍度高、需要稳定现金流、正在加大长期股权投资</b>——通过 S 份额可以在拿到折扣的同时参与优质项目。业内把这种结合称为「双向奔赴」。<span class="src-tag">21财经</span>
+  </p>
+
+  <div class="grid">
+    <div class="card gold">
+      <div class="t"><span class="ico">📉</span>J 曲线钝化</div>
+      <div class="m">受让已进入退出期的份额，避免「先深负」阶段，现金流回笼更快，契合险资稳健现金流与久期匹配需求。</div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">🔍</span>底层清晰、降盲池</div>
+      <div class="m">份额已运作数年，底层资产经早期筛选与培育，信息透明度较高，消除「标的未成型」的盲池风险。</div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">🛟</span>折扣安全垫</div>
+      <div class="m">卖方因流动性或到期压力折价转让，买方有机会低于公允价值拿资产——但须穿透定价，不能简单「捡便宜」。</div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">🧺</span>分散配置</div>
+      <div class="m">一只 S 基金持有多个基金份额、间接覆盖多家底层企业，可高效跨赛道分散，避免押注单一项目。</div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">⏳</span>利率环境驱动</div>
+      <div class="m">10 年期国债收益率徘徊 1.8% 左右，传统固收难以覆盖险资 3%–4% 刚性负债成本，长期股权配置需求上升。<span class="src-tag">21财经</span></div>
+    </div>
+    <div class="card gold">
+      <div class="t"><span class="ico">📜</span>政策鼓励</div>
+      <div class="m">国办一号文点名鼓励 S 基金；北京试点文件明确鼓励<b>保险资管</b>等主体参与受让优质份额；科创 S 基金是险资服务国家战略的体现。</div>
+    </div>
+  </div>
+
+  <h3 class="sub">数据：险资从「试探」到「主力增量」</h3>
+  <table class="tbl">
+    <thead><tr><th>指标</th><th>数值</th><th>来源</th></tr></thead>
+    <tbody>
+      <tr><td>险资 S 交易规模（2025）</td><td class="num">263.0 亿元（+10.6%），约占金融机构买方 3/4</td><td>执中白皮书</td></tr>
+      <tr><td>险资参与新增备案 S 基金出资占比</td><td class="num">2024/2025 约 3% → 2026H1 <b>41%</b></td><td>执中白皮书 / 中国经营网</td></tr>
+      <tr><td>险资投向偏好</td><td class="num">TOP10 赛道 6 席硬科技；生物医药 235 个项目居首</td><td>执中白皮书</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">案例：头部险资的 S 基金实践</h3>
+  <div class="grid">
+    <div class="card gold">
+      <div class="t"><span class="ico">🦁</span>中国人寿 · 三级跳</div>
+      <div class="m">
+        <b>2023-11「沪发 1 号」</b>：国寿资产发行的股权投资计划，通过 S 份额投资探索险资与科创的同频共振。<br>
+        <b>2024「北京科创」</b>：规模 <b>50 亿元</b>，母基金架构穿透数十只专业子基金，触达约 1,500 家科技独角兽；已有数十家上市或过会、超 100 家在申报上市。<br>
+        <b>2026「福建鑫睿科创接力基金」</b>：总规模 <b>40.15 亿元</b>，国寿金石管理，<b>国内规模最大的盲池 S 基金</b>，聚焦新一代信息技术、生物医药及器械、高端装备制造。<span class="src-tag">21财经 / 中国经营网</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🌟</span>其他险资动作</div>
+      <div class="m">
+        <b>新华保险</b>：出资 5 亿元成为磐信基金 LP。<br>
+        <b>中汇人寿</b>：出资 11.45 亿元入局云锋基金旗下麒鸿投资中心。<br>
+        <b>河南首只 S 基金</b>「中金接续元亨（郑州）」：中原农险、瑞众保险、大家控股合计投资 <b>2.45 亿元</b>，投向新能源、先进制造、科创。<br>
+        <b>大家保险</b>：远见共创资本任管理人，无锡远见卓识接力股权投资基金总规模 <b>12 亿元</b>（大家人寿出资约 10 亿元）。<br>
+        <b>瑞众保险</b>：通过 S 基金间接持有长鑫科技等一批硬核科创企业股权。<span class="src-tag">21财经 / 中国经营网</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">两种参与方式怎么选</h3>
+  <table class="tbl">
+    <thead><tr><th></th><th>直接作为买方参与 S 交易</th><th>作为 LP 出资 S 基金</th></tr></thead>
+    <tbody>
+      <tr><td><b>优势</b></td><td>自主选择资产与结构；底层更透明；收益弹性更高</td><td>借专业管理人的项目来源、尽调与交易能力；组合分散；适合规模化长期布局</td></tr>
+      <tr><td><b>不足</b></td><td>单笔风险集中；对估值、合规、交易执行和退出能力要求高</td><td>投资期限较长；控制权较弱；承担管理费与管理人选择风险</td></tr>
+      <tr><td><b>适配机构</b></td><td>投资团队、估值能力完备的大型机构</td><td>更倾向间接参与的中小机构</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <b>执中建议（「基金配置 + 精选直投」组合策略）：</b>通过 S 基金构建分散化基础仓位，同时对底层清晰、现金流可预测、退出路径明确的优质资产进行直接或共同投资。北大博士后朱俊生：大型机构更有动力向自主投资延伸，中小机构更倾向借专业 S 基金参与。<span class="src-tag">中国经营网</span><br><br>
+    <b>能力建设是前提：</b>保险机构需在投研、尽调、估值、合规和风控等方面建立完善的人才、机制、流程、数据与平台。<span class="src-tag">21财经</span>
+  </div>
+
+  <!-- ============ 08 风险清单 ============ -->
+  <h2 class="sec" id="s8"><span class="no">08</span><span class="t">风险、尽调与落地流程</span></h2>
+
+  <div class="grid">
+    <div class="card">
+      <div class="t"><span class="ico">⚠️</span>GP 配合风险</div>
+      <div class="m">未经 GP 同意份额一般不能转让；其他 LP 可能行使<b>优先购买权</b>；没有 GP 配合，尽调与备案寸步难行——先确认 GP 态度再投入资源。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🎭</span>估值与信息不对称</div>
+      <div class="m">无公开市场价格、无统一定价方法论；底层企业尽调配合意愿低；对基金未投部分还要依赖 GP 未来表现。谨慎对待卖方提供的估值，自建模型交叉验证。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🏛️</span>国资程序风险</div>
+      <div class="m">国资卖方须履行决策、评估、进场程序；定价须以评估/估值为基准，过高折扣涉嫌国有资产流失；审批链条长。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🧾</span>税务与交割风险</div>
+      <div class="m">直投型交易若估值低于历史高估值融资，可能被核定股权转让收入；交割前基金收益分配等变化须用对价调整机制覆盖。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🤝</span>接续交易的冲突</div>
+      <div class="m">GP 双边利益、定价公允性、LP 选择权安排（status quo / reset）都可能引发争议；依赖 LPAC 独立审查与独立评估。</div>
+    </div>
+    <div class="card">
+      <div class="t"><span class="ico">🕳️</span>「高折扣」陷阱</div>
+      <div class="m">折扣反映的是流动性、期限与风险，不是白送钱；底层项目退出不及预期时，再低的折扣也可能亏损。须穿透资产、审查 GP 直投能力。</div>
+    </div>
+  </div>
+
+  <h3 class="sub">尽调清单</h3>
+  <ul class="check">
+    <li><b>基金层面</b>：目标基金及 GP 的合规情况、管理能力、历史业绩与团队稳定性</li>
+    <li><b>基金层面</b>：基金存续期、已投/未投比例、管理费与 carry 条款、LP 结构</li>
+    <li><b>底层组合</b>：行业与赛道、单项目集中度、估值变化、退出路径与时间表</li>
+    <li><b>底层组合</b>：重点项目的财务与经营数据（尽量穿透，不轻信陈述与保证）</li>
+    <li><b>交易层面</b>：GP 同意函、其他 LP 优先购买权放弃、LPAC 审议安排</li>
+    <li><b>交易层面</b>：转让定价与 NAV 基准日、对价调整/earn-out 条款、交割条件</li>
+    <li><b>合规层面</b>：合格投资者认定、中基协备案、涉外/跨境（外资准入、外汇）程序</li>
+    <li><b>合规层面</b>：国资决策/评估/进场程序（如适用）、税务影响与承担安排</li>
+  </ul>
+
+  <h3 class="sub">标准落地流程</h3>
+  <div class="steps">
+    <span class="step"><span class="n">01</span>立项与资产筛选</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">02</span>GP 沟通 / 意向确认</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">03</span>双重尽调</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">04</span>估值定价与内部审批</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">05</span>协议谈判签署</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">06</span>GP / 其他 LP 程序</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">07</span>交割与对价调整</span><span class="step-arr">→</span>
+    <span class="step"><span class="n">08</span>备案 / 登记 / 投后</span>
+  </div>
+
+  <div class="note">
+    <b>一句话总结：</b>S 基金买的不是「便宜」，而是<b>确定性更高的未来现金流</b>。投资逻辑成立的前提是：底层资产真实、退出路径可期、GP 可信、定价合理、程序合规——五者缺一，折扣就没有意义。
+  </div>
+
+  <!-- ============ 09 来源 ============ -->
+  <h2 class="sec" id="s9"><span class="no">09</span><span class="t">来源与口径说明</span></h2>
+
+  <ul class="src-list">
+    <li><span class="tag">骨架</span><b>汤悦月《S基金：规则梳理与实务分析》</b>（北京市中伦文德律师事务所，公众号「偶得法律实务」）— 定义、监管框架、试点政策、功能与用途。<a href="https://mp.weixin.qq.com/s/wA9ZNqSjrxRMYiBiaDxKmg" target="_blank" rel="noopener">mp.weixin.qq.com/s/wA9ZNqSjrxRMYiBiaDxKmg</a></li>
+    <li><span class="tag">数据</span><b>执中《中国私募股权二级市场白皮书 2026》</b>（2026-07-23 发布）— 2025–2026H1 交易规模/笔数、LP-led 与 GP-led 结构、Late-S/Early-S、买方结构（险资/国资/AMC）、新增备案 S 基金、赛道分布。报道：<a href="http://www.zqrb.cn/fund/jijindongtai/2026-07-24/A1784880058078.html" target="_blank" rel="noopener">证券日报</a>、<a href="https://fund.10jqka.com.cn/20260723/c678395769.shtml" target="_blank" rel="noopener">上海证券报</a></li>
+    <li><span class="tag">券商</span><b>国泰海通《投退平衡关键工具：S基金的实践与展望》</b>（方奕/黄维驰，2026-05）— 市场路径、口径差异、引导基金退出背景。<a href="https://finance.sina.com.cn/wm/2026-05-10/doc-inhxkxui2673664.shtml" target="_blank" rel="noopener">finance.sina.com.cn</a></li>
+    <li><span class="tag">险资</span><b>21 世纪经济报道《中国人寿牵头 40 亿 S 基金落地，多家险资加速布局》</b>（2026-06-15）— 险资适配逻辑、案例、利率环境。<a href="https://www.21jingji.com/article/20260615/herald/d9efc0257039467bb505a31efd2faa72.html" target="_blank" rel="noopener">21jingji.com</a></li>
+    <li><span class="tag">险资</span><b>中国经营报《险资加速进军 S 基金：上半年出资占比由 3% 跃升至 41%》</b>（2026-08-19，新浪转载）— 备案数据、直接买方 vs LP 优劣、能力建设。<a href="https://finance.sina.com.cn/jjxw/2026-08-19/doc-ininuzkx7059877.shtml" target="_blank" rel="noopener">finance.sina.com.cn</a></li>
+    <li><span class="tag">监管</span><b>北京市地方金融监督管理局等六部门《关于推进股权投资和创业投资份额转让试点工作的指导意见》</b>（2021-06-21，官网原文）— 国资路径、激励政策、鼓励险资等参与。<a href="https://jrj.beijing.gov.cn/2024zcwj/bjszcfg2024/202409/t20240903_3788405.html" target="_blank" rel="noopener">jrj.beijing.gov.cn</a></li>
+    <li><span class="tag">平台</span><b>证券时报《上海，酝酿出台国资基金份额转让细则》</b>（2026-05-19，凤凰网转载）— 上海平台 199 笔/345.68 亿元、质押 224.87 亿元、首单进场 GP-led、阶梯调价。<a href="https://finance.ifeng.com/c/8tGEneURuFF" target="_blank" rel="noopener">finance.ifeng.com</a></li>
+    <li><span class="tag">实务</span><b>Legal 500《S 交易类型及要点（上）：基金份额交易和投资组合交易》</b>（2023-06）— 交易结构、尽调、定价方法、接续基金要点。<a href="https://www.legal500.com/intelligence/china/corporate-commercial-law/s%E4%BA%A4%E6%98%93%E7%B1%BB%E5%9E%8B%E5%8F%8A%E8%A6%81%E7%82%B9%EF%BC%88%E4%B8%8A%EF%BC%89%EF%BC%9A%E5%9F%BA%E9%87%91%E4%BB%BD%E9%A2%9D%E4%BA%A4%E6%98%93%E5%92%8C%E6%8A%95%E8%B5%84%E7%BB%84%E5%90%88%E4%BA%A4%E6%98%93" target="_blank" rel="noopener">legal500.com</a></li>
+    <li><span class="tag">实务</span><b>汉坤《S基金 — PE 二级市场交易揭秘》</b>— 定价、交割条件与对价调整。<a href="https://www.hankunlaw.com/downloadfile/newsAndInsights/3ad5c4a98ad0fa6e20096b88fee7f05e.pdf" target="_blank" rel="noopener">hankunlaw.com（PDF）</a></li>
+    <li><span class="tag">折扣</span><b>FOFWEEKLY《S交易到底应该打几折？》</b>（廖一帆，2024-08，虎嗅转载）— 折扣定义与 2006–2014 海外实测数据。<a href="https://m.huxiu.com/article/3409524.html" target="_blank" rel="noopener">m.huxiu.com</a></li>
+    <li><span class="tag">实务</span><b>中伦《S基金交易模式》</b>（刘新辉/杨霞，2023-03）— 接续基金结构与定价参考。<a href="https://www.zhonglun.com/research/articles/9506.html" target="_blank" rel="noopener">zhonglun.com</a></li>
+  </ul>
+
+  <div class="note blue">
+    <b>⚠️ 口径与时效提示：</b>
+    ① 市场交易规模存在多口径（证券时报、执中 ZERONE、执中白皮书），本页均标注来源，引用时请沿用原口径；
+    ② 白皮书数据截至 2026 年上半年，上海平台数据截至 2026-05-19；
+    ③ 本页为学习与内部研究整理，不构成法律意见或投资建议；涉及具体交易，请以监管原文与专业机构意见为准。
+  </div>
+
+  <div class="foot">EVERSTEAD · S FUND NOTES · 2026-12-09<br>资料整理 · 中邮资管工作区</div>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting) {
+          links.forEach(function(a){
+            a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    secs.forEach(function(s){ io.observe(s); });
+  }
+
+  var navEl = document.getElementById('nav');
+  if (navEl) {
+    navEl.addEventListener('click', function(e){
+      var a = e.target.closest('a');
+      if (!a) return;
+      links.forEach(function(x){ x.classList.remove('active'); });
+      a.classList.add('active');
+    });
+  }
+
+  var navIn = document.getElementById('navInput'), discIn = document.getElementById('disc');
+  var discV = document.getElementById('discV'), priceEl = document.getElementById('price');
+  var gapEl = document.getElementById('gap'), gapPctEl = document.getElementById('gapPct');
+  function fmt(n){
+    return n.toLocaleString('zh-CN', { maximumFractionDigits: 1 });
+  }
+  function calc(){
+    var nav = parseFloat(navIn.value) || 0;
+    var d = parseInt(discIn.value, 10);
+    var price = nav * d / 100;
+    var gap = nav - price;
+    discV.textContent = d + '%';
+    priceEl.textContent = fmt(price);
+    gapEl.textContent = fmt(gap);
+    gapPctEl.textContent = (100 - d) + '%';
+  }
+  if (navIn && discIn) {
+    navIn.addEventListener('input', calc);
+    discIn.addEventListener('input', calc);
+    calc();
+  }
+})();
+</script>
+<script src="../../nav-fab.js"></script>
+</body>
+</html>

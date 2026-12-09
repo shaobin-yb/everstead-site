@@ -916,13 +916,17 @@ a{text-decoration:none;color:inherit}
     knowledge:'知识库',briefing:'点评',lan:'工作区',external:'外链',vault:'密码访问'};
   /* 2026-09-22: 分组按卡片 data-cat(publish.py 的分类工具结果), 不再靠 data-type 推导。
      顺序与图标在这里定,改类别只动这张表。
-     2026-10-08: 「内网」并入「工作区」; 「密码访问」移到最下面。 */
+     2026-10-08: 「内网」并入「工作区」; 「密码访问」移到最下面。
+     2026-12-09: 小工作区(work.html)展开, 业务资料/工作材料/数据展板三块平铺。 */
   var CAT_META={
     '报告':{ico:'📊',open:true},
     '知识库':{ico:'📚',open:true},
     '工具':{ico:'🧰',open:true},
     '驾驶舱':{ico:'🖥️',open:true},
     '工作区':{ico:'💼',open:true},
+    '业务资料':{ico:'📊',open:true},
+    '工作材料':{ico:'📁',open:true},
+    '数据展板':{ico:'📈',open:true},
     '密码访问':{ico:'🔐',open:true}
   };
   var bar=document.getElementById('filter-bar');

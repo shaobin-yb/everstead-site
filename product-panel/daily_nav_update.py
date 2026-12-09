@@ -1,0 +1,86 @@
+# -*- coding: utf-8 -*-
+"""交易日 9:00 净值+一页通自动更新 (计划任务 TiedanNavDaily, pythonw 无窗口拉起)。
+
+链路: 检查 iFinD 主窗口 → 未运行则经启动 lnk 拉起 → nav_export_pipeline.py
+      (三支产品 ZY0049/ZY0053/ZY0001 导出 Excel → 导入 → 发布一页通)
+日志: D:\\cloude code\\logs\\nav_daily\\nav_daily_YYYYMMDD.log
+注意: 运行期约 2 分钟占用鼠标, 且需桌面已解锁 (锁屏下 UI 自动化无法点击)。
+"""
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+BASE = Path(__file__).parent
+PIPELINE = BASE / "nav_export_pipeline.py"
+PYTHON = r"C:\Users\13167\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\python.exe"
+LOG_DIR = Path(r"D:\cloude code\logs\nav_daily")
+IFIND_LNK = Path(os.path.expandvars(
+    r"%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\iFinD.lnk"))
+
+
+def log(msg):
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    line = "[%s] %s" % (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), msg)
+    with open(LOG_DIR / ("nav_daily_%s.log" % datetime.now().strftime("%Y%m%d")),
+              "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def ifind_running():
+    import win32gui
+    found = []
+
+    def cb(h, _):
+        if "iFinD - " in win32gui.GetWindowText(h) and win32gui.IsWindowVisible(h):
+            found.append(h)
+        return True
+
+    win32gui.EnumWindows(cb, found)
+    return bool(found)
+
+
+def launch_ifind():
+    if not IFIND_LNK.exists():
+        log("❌ 找不到 iFinD 启动 lnk: %s" % IFIND_LNK)
+        return False
+    log("拉起 iFinD (%s)" % IFIND_LNK)
+    os.startfile(str(IFIND_LNK))
+    for _ in range(24):  # 最多等 2 分钟主窗口
+        time.sleep(5)
+        if ifind_running():
+            log("iFinD 主窗口已出现, 再等 10 秒让界面就绪")
+            time.sleep(10)
+            return True
+    log("❌ iFinD 2 分钟内未出现主窗口 (可能停在登录页, 需人工登录)")
+    return False
+
+
+def main():
+    log("==== 每日净值更新启动 ====")
+    if datetime.now().weekday() >= 5:
+        log("周末, 跳过")
+        return 0
+    if ifind_running():
+        log("iFinD 已在运行")
+    elif not launch_ifind():
+        return 2
+    log("开始 nav_export_pipeline.py")
+    try:
+        r = subprocess.run([PYTHON, str(PIPELINE)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=1800)
+    except subprocess.TimeoutExpired:
+        log("❌ pipeline 超过 30 分钟未结束")
+        return 3
+    log("pipeline 退出码 %d" % r.returncode)
+    log("---- stdout ----\n" + (r.stdout or ""))
+    if r.stderr:
+        log("---- stderr ----\n" + (r.stderr or ""))
+    log("==== 结束 ====")
+    return r.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

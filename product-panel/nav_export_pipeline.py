@@ -2,7 +2,8 @@
 """产品净值「导出 Excel → 导入 → 发布」闭环脚本 (2026-12-02 老板拍板路线)。
 
 链路:
-  1. iFinD 客户端: 键盘精灵搜产品名(老板 2026-12-02 指定路线) → 保险资管-深度资料 → 业绩走势
+  1. iFinD 客户端: 左导航「自选股」列表点行 → F9 → 保险资管-深度资料 → 业绩走势
+     (2026-12-09 老板指定: 产品已装入自选, 替代键盘精灵搜索, 绕开剪贴板竞态)
   2. 点数据表格右上角「导出」图标 → 文件下载框 → 点「下载」(默认落桌面, 老板确认)
   3. 从桌面取件 → ifind_exports/, 读完即删 (不打开文件, 不拉起 WPS)
   4. update_nav.import_excel 导入全量历史 → calc_metrics → 写 nav-data.json
@@ -353,6 +354,51 @@ def elf_switch(hwnd, code):
     log("  精灵切换成功: %s" % title[:50])
 
 
+def fav_switch(hwnd, code):
+    """自选股列表直接切产品 (老板 2026-12-09 指定路线, 替代键盘精灵)。
+
+    链路: F6 全局快捷键开自选报价页 → OCR 列表找代码行 → 点名称单元格
+    → F9 → 深度资料。绕开键盘精灵的剪贴板竞态与候选浮层。
+    """
+    from PIL import ImageGrab
+    from pywinauto.keyboard import send_keys
+
+    if not ensure_fg(hwnd):
+        raise RuntimeError("%s: 切自选股前前台丢失" % code)
+    send_keys("{F6}")  # 首页标注: 内地行情-自选股 F6
+    time.sleep(2.5)
+    zone = (100, 140, 1900, 860)
+    row_y = None
+    for _ in range(3):
+        if not ensure_fg(hwnd):
+            raise RuntimeError("%s: 自选股页前台丢失" % code)
+        for y, x, t in ocr_texts(ImageGrab.grab().crop(zone)):
+            if code in t.replace(" ", "").upper():
+                row_y = y + zone[1]
+                break
+        if row_y:
+            break
+        time.sleep(1.5)
+    if not row_y:
+        raise RuntimeError("%s: 自选列表未找到 %s" % (code, code))
+    click(374, row_y)  # 点名称单元格选中该行
+    time.sleep(1.2)
+    if not ensure_fg(hwnd):
+        raise RuntimeError("%s: F9 前前台丢失" % code)
+    send_keys("{F9}")
+    time.sleep(6)
+    title = win32gui.GetWindowText(hwnd)
+    if (code + ".BZJ") not in title:
+        if not ensure_fg(hwnd):
+            raise RuntimeError("%s: F9 重试前前台丢失" % code)
+        send_keys("{F9}")
+        time.sleep(6)
+        title = win32gui.GetWindowText(hwnd)
+    if (code + ".BZJ") not in title:
+        raise RuntimeError("%s: 自选切换后标题仍不对 (%s)" % (code, title[:50]))
+    log("  自选切换成功: %s" % title[:50])
+
+
 def export_one(hwnd, code):
     from pywinauto.keyboard import send_keys
     from PIL import ImageGrab  # 函数内后续多处使用; 若只在下方分支导入会触发 UnboundLocalError
@@ -363,8 +409,8 @@ def export_one(hwnd, code):
     if (code + ".BZJ") in title:
         log("  已在 %s 页, 不重复键入" % code)
     else:
-        log("  切 %s (%s): 键盘精灵搜名称..." % (PRODUCTS[code], code))
-        elf_switch(hwnd, code)
+        log("  切 %s (%s): 自选列表..." % (PRODUCTS[code], code))
+        fav_switch(hwnd, code)
     # 确保在「业绩走势」子页(有 10x5 数据表格)
     if not uia_table_rows(hwnd):
         log("  当前不在业绩走势页, 点左导航")

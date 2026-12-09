@@ -157,6 +157,10 @@ ROOT_ARTIFACTS = [
     ("访客记录", "tools/stats/index.html", "2026-09-15", "📊", "data",
      "网站访问统计", "数据展板"),
 
+    # ---- S基金专题（2026-12-09 老板要求: 专门板块，放入大工作区）----
+    ("S基金全景 · 私募股权二级市场", "tools/s-fund/index.html", "2026-12-09", "🔄", "sfund",
+     "定义 / 监管 / 试点 / 市场数据 / 交易结构 / 定价 / 险资视角 / 尽调清单 · 含受让价格速算与J曲线示意", "S基金专题"),
+
     # ---- 工作区（三板块之外的内部系统与本机入口）----
     ("CRM 客户关系管理系统", "http://192.168.100.148:3000", "2026-09-07", "👥", "lan",
      "客户/商机/拜访纪要 · 账号 wangshaobin · 🔒 仅公司内网可访问", "工作区"),
@@ -503,7 +507,7 @@ def build_index(reports: list) -> None:
                 'knowledge': '知识库', 'briefing': '点评', 'cockpit': '驾驶舱',
                 'lan': '内网', 'external': '外链', 'vault': '密码专区',
                 'local': '本地', 'launch': '快捷',
-                'biz': '资料', 'doc': '材料', 'data': '数据'}
+                'biz': '资料', 'doc': '材料', 'data': '数据', 'sfund': '研究'}
 
     def card(name, href, date, icon, kind, desc, delay, no, external=False, cat=""):
         ext = ' target="_blank" rel="noopener"' if external else ''

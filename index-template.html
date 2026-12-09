@@ -913,7 +913,7 @@ a{text-decoration:none;color:inherit}
 /* ---- 成果展厅: 分类分组 + 折叠 + 筛选 + 全局搜索联动 ---- */
 (function(){
   var TYPE_NAMES={radar:'雷达',report:'报告',tool:'工具',cockpit:'工具',kb:'知识库',
-    knowledge:'知识库',briefing:'点评',lan:'工作区',external:'外链',vault:'密码访问'};
+    knowledge:'知识库',briefing:'点评',lan:'工作区',external:'外链',vault:'密码访问',sfund:'研究'};
   /* 2026-09-22: 分组按卡片 data-cat(publish.py 的分类工具结果), 不再靠 data-type 推导。
      顺序与图标在这里定,改类别只动这张表。
      2026-10-08: 「内网」并入「工作区」; 「密码访问」移到最下面。
@@ -927,6 +927,7 @@ a{text-decoration:none;color:inherit}
     '业务资料':{ico:'📊',open:true},
     '工作材料':{ico:'📁',open:true},
     '数据展板':{ico:'📈',open:true},
+    'S基金专题':{ico:'🔄',open:true},
     '密码访问':{ico:'🔐',open:true}
   };
   var bar=document.getElementById('filter-bar');

@@ -15,6 +15,8 @@ from pathlib import Path
 
 BASE = Path(__file__).parent
 PIPELINE = BASE / "nav_export_pipeline.py"
+REPORT_SYNC = BASE / "onepager_report_sync.py"
+ONEPAGER_UPDATE = Path(r"D:\cloude code\中邮国新合作产品\scripts\onepager_update.py")
 PYTHON = r"C:\Users\13167\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\python.exe"
 LOG_DIR = Path(r"D:\cloude code\logs\nav_daily")
 IFIND_LNK = Path(os.path.expandvars(
@@ -79,18 +81,29 @@ def dismiss_error_dialogs():
     return closed
 
 
-def run_pipeline_once():
+def run_step(name, args):
     try:
-        r = subprocess.run([PYTHON, str(PIPELINE)], capture_output=True, text=True,
+        r = subprocess.run([PYTHON] + args, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=1800)
     except subprocess.TimeoutExpired:
-        log("❌ pipeline 超过 30 分钟未结束")
+        log("❌ %s 超过 30 分钟未结束" % name)
         return 3
-    log("pipeline 退出码 %d" % r.returncode)
+    log("%s 退出码 %d" % (name, r.returncode))
     log("---- stdout ----\n" + (r.stdout or ""))
     if r.stderr:
         log("---- stderr ----\n" + (r.stderr or ""))
     return r.returncode
+
+
+def run_pipeline_once():
+    """导出写库(不发布) → 同步回测实盘汇报页 → 统一发布一次。"""
+    rc = run_step("nav_export_pipeline", [str(PIPELINE), "--no-push"])
+    if rc != 0:
+        return rc
+    rc = run_step("onepager_report_sync", [str(REPORT_SYNC)])
+    if rc != 0:
+        return rc
+    return run_step("onepager_update", [str(ONEPAGER_UPDATE), "--no-nav"])
 
 
 def main():

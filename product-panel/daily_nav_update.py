@@ -58,16 +58,28 @@ def launch_ifind():
     return False
 
 
-def main():
-    log("==== 每日净值更新启动 ====")
-    if datetime.now().weekday() >= 5:
-        log("周末, 跳过")
-        return 0
-    if ifind_running():
-        log("iFinD 已在运行")
-    elif not launch_ifind():
-        return 2
-    log("开始 nav_export_pipeline.py")
+def dismiss_error_dialogs():
+    """关闭 iFinD 错误弹窗(标题恰为『同花顺iFinD』的顶层窗, 不带 " - " 主窗前缀)。
+
+    2026-12-09 实测: 剪贴板竞态会弹 "Cannot open the Clipboard !" 挡住自动化,
+    重试前先清掉。
+    """
+    import win32con
+    import win32gui
+
+    closed = []
+
+    def cb(h, _):
+        if win32gui.IsWindowVisible(h) and win32gui.GetWindowText(h).strip() == "同花顺iFinD":
+            win32gui.PostMessage(h, win32con.WM_CLOSE, 0, 0)
+            closed.append(h)
+        return True
+
+    win32gui.EnumWindows(cb, None)
+    return closed
+
+
+def run_pipeline_once():
     try:
         r = subprocess.run([PYTHON, str(PIPELINE)], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=1800)
@@ -78,8 +90,37 @@ def main():
     log("---- stdout ----\n" + (r.stdout or ""))
     if r.stderr:
         log("---- stderr ----\n" + (r.stderr or ""))
-    log("==== 结束 ====")
     return r.returncode
+
+
+def main():
+    log("==== 每日净值更新启动 ====")
+    now = datetime.now()
+    if now.weekday() >= 5:
+        log("周末, 跳过")
+        return 0
+    mark = LOG_DIR / (".done_%s" % now.strftime("%Y%m%d"))
+    if mark.exists():
+        log("今日已成功过(%s), 跳过; 强制重跑请删除该标记" % mark.name)
+        return 0
+    if ifind_running():
+        log("iFinD 已在运行")
+    elif not launch_ifind():
+        return 2
+    log("开始 nav_export_pipeline.py")
+    rc = run_pipeline_once()
+    if rc != 0:
+        closed = dismiss_error_dialogs()
+        if closed:
+            log("关闭了 %d 个 iFinD 错误弹窗" % len(closed))
+        log("首次失败, 60 秒后自动重试一次")
+        time.sleep(60)
+        rc = run_pipeline_once()
+    if rc == 0:
+        mark.write_text(now.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+        log("✅ 成功, 标记 %s" % mark.name)
+    log("==== 结束 ====")
+    return rc
 
 
 if __name__ == "__main__":

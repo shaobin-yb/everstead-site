@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-直接交易对手库 → 稳稳回报工具箱页面生成器
-数据源: D:\\工作文件\\天空之岛\\直接交易对手库汇总表20261121-发送.xlsx
+交易对手库 → 稳稳回报工具箱页面生成器 (直接 + 中介 双库同页切换)
+数据源:
+  直接: D:\\工作文件\\天空之岛\\直接交易对手库汇总表20261225-发送.xlsx
         (2026-11-21 版起无省份列, 省份按企业名从 prov_map.json 继承, 缺失留空)
-输出:   counterparty.html (数据内嵌, 零外部依赖)
+  中介: D:\\工作文件\\天空之岛\\中邮资管中介交易对手库-截至20261223.xlsx
+        (Sheet1: 机构类型 / 机构名称 / 备注, 第 3 行起; 右侧第 6 列是类型图例, 不读)
+输出:   counterparty.html (数据内嵌, 零外部依赖, 页内切换 直接库/中介库)
 
-分类体系 (2026-09-11 版):
+分类体系 (2026-09-11 版, 仅直接库):
   分类  金融同业 / 城投平台 / 产业企业 / 综合集团
   性质  央企 / 地方国企 / 其他(民企及混合股权)
 
@@ -18,10 +21,12 @@ from pathlib import Path
 
 import openpyxl
 
-SRC = Path(r"D:\工作文件\天空之岛\直接交易对手库汇总表20261121-发送.xlsx")
+SRC = Path(r"D:\工作文件\天空之岛\直接交易对手库汇总表20261225-发送.xlsx")
+INTER_SRC = Path(r"D:\工作文件\天空之岛\中邮资管中介交易对手库-截至20261223.xlsx")
 OUT = Path(__file__).parent / "counterparty.html"
 PROV_MAP_FILE = Path(__file__).parent / "prov_map.json"
-UPDATED = "2026-11-21"
+UPDATED = "2026-12-25"
+INTER_UPDATED = "2026-12-23"
 
 # 汇总表 5 家缺注册省的企业, 按公开信息补全 (核实日期 2026-09-11)
 PROV_FIX = {
@@ -30,6 +35,11 @@ PROV_FIX = {
     "中航国际实业控股有限公司": "广东省",        # 注册地深圳市南山区 (简式权益变动报告书)
     "唐山冀东水泥股份有限公司": "河北省",        # 000401.SZ 注册地河北 (iFind)
     "宁波市北仑区国有资本运营有限公司": "浙江省",
+    # --- 2026-12-25 版新增 4 家 (注册地按公开信息核实 2026-12-28) ---
+    "中国电力工程顾问集团有限公司": "北京市",    # 注册地北京西城 (cninfo 公告)
+    "中国铁建投资集团有限公司": "广东省",        # 注册地珠海横琴
+    "北京市海淀区保障性住房发展有限公司": "北京市",
+    "四川成渝高速公路集团股份有限公司": "四川省",
 }
 
 RATING_ORDER = {"AAA": 12, "AA+": 11, "AA": 10, "AA-": 9, "A+": 8, "A": 7, "A-": 6,
@@ -360,6 +370,19 @@ OTHER_NATURE |= {
     "北京供销社投资管理中心", "南银法巴消费金融有限公司",
 }
 
+# ============================================================
+# 2026-12-25 版新增企业校正 (4 家, 逐家核对)
+# ============================================================
+MANUAL_CAT.update({
+    "中国电力工程顾问集团有限公司": "产业企业",       # 中国能建旗下电力工程咨询设计
+    "中国铁建投资集团有限公司": "产业企业",           # 中国铁建旗下投资平台
+    "北京市海淀区保障性住房发展有限公司": "城投平台",   # 海淀区属保障房平台
+    "四川成渝高速公路集团股份有限公司": "城投平台",     # 蜀道集团旗下高速运营(高速类沿用城投口径)
+})
+CENTRAL |= {
+    "中国电力工程顾问集团有限公司", "中国铁建投资集团有限公司",
+}
+
 
 def nature_of(name: str) -> str:
     if name in CENTRAL:
@@ -443,12 +466,31 @@ def load():
     return active, removed
 
 
+def load_intermediary():
+    """中介交易对手库: Sheet1 第 3 行起, A=机构类型 B=机构名称 C=备注。"""
+    wb = openpyxl.load_workbook(INTER_SRC, data_only=True)
+    ws = wb["Sheet1"] if "Sheet1" in wb.sheetnames else wb.worksheets[0]
+    out = []
+    for row in ws.iter_rows(min_row=3, values_only=True):
+        name = str(row[1]).strip() if row[1] else ""
+        if not name:
+            continue
+        out.append({
+            "seq": len(out) + 1,
+            "type": str(row[0]).strip() if row[0] else "",
+            "name": name,
+            "note": str(row[2]).strip() if row[2] else "",
+        })
+    wb.close()
+    return out
+
+
 HTML_TPL = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>直接交易对手库 · EVERSTEAD</title>
+<title>交易对手库 · EVERSTEAD</title>
 <style>
 :root{
   --bg:#03060c;
@@ -509,6 +551,14 @@ a{text-decoration:none;color:inherit}
 .tab.on{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(59,130,246,.18));border-color:var(--line-strong);color:var(--cyan)}
 .tab .n{font-family:var(--mono);opacity:.75;margin-left:4px}
 
+/* 库切换 (直接库 / 中介库) */
+.libs{display:flex;gap:10px;margin-bottom:16px}
+.lib{padding:10px 24px;border-radius:12px;border:1px solid var(--line);background:rgba(10,20,38,.4);color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;letter-spacing:.05em;transition:all .2s;user-select:none}
+.lib:hover{border-color:var(--line-strong);color:var(--text)}
+.lib.on{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(59,130,246,.18));border-color:var(--line-strong);color:var(--cyan)}
+.lib .n{font-family:var(--mono);opacity:.75;margin-left:6px;font-weight:400;font-size:12px}
+#tblInter{min-width:720px}
+
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 .toolbar input,.toolbar select{background:rgba(7,16,33,.95);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 12px;font-size:13px;outline:none;transition:border-color .2s}
 .toolbar input:focus,.toolbar select:focus{border-color:var(--line-strong)}
@@ -565,7 +615,7 @@ td.num{font-family:var(--mono);text-align:right}
 <div class="gate" id="gate">
   <div class="gate-panel">
     <div class="g-ico">🔒</div>
-    <h2>直接交易对手库</h2>
+    <h2>交易对手库</h2>
     <p>内部授信评级数据 · 密码访问</p>
     <input type="password" id="pw" placeholder="请输入访问密码" autocomplete="off">
     <button id="btn">解 锁</button>
@@ -578,8 +628,14 @@ td.num{font-family:var(--mono);text-align:right}
     <div class="brand">EVERSTEAD <em>TOOLBOX</em></div>
     <a class="back" href="../../tools.html">← 工具箱</a>
   </div>
-  <div class="sub">DIRECT COUNTERPARTY DATABASE · 中邮保险资产管理有限公司 · 更新于 __UPDATED__</div>
+  <div class="sub">COUNTERPARTY DATABASE · 中邮保险资产管理有限公司 · 更新于 __UPDATED__</div>
 
+  <div class="libs">
+    <div class="lib on" id="libDirect" onclick="switchLib('direct')">直接交易对手库<span class="n" id="nDirect"></span></div>
+    <div class="lib" id="libInter" onclick="switchLib('inter')">中介交易对手库<span class="n" id="nInter"></span></div>
+  </div>
+
+  <div id="viewDirect">
   <div class="stats" id="stats"></div>
   <div class="cat-panel" id="catPanel"></div>
 
@@ -606,20 +662,38 @@ td.num{font-family:var(--mono);text-align:right}
 
   <div class="tbl-wrap" id="wrapActive"><table id="tblActive"></table></div>
   <div class="tbl-wrap" id="wrapRemoved" style="display:none"><table id="tblRemoved"></table></div>
+  </div>
+
+  <div id="viewInter" style="display:none">
+  <div class="stats" id="statsInter"></div>
+  <div class="cat-panel" id="interPanel"></div>
+
+  <div class="toolbar" id="toolbarInter">
+    <input id="searchI" placeholder="🔍 搜索中介机构名称…">
+    <select id="fType"><option value="">全部机构类型</option></select>
+    <span class="cnt" id="cntI"></span>
+  </div>
+
+  <div class="tbl-wrap" id="wrapInter"><table id="tblInter"></table></div>
+  </div>
 
   <div class="foot">
-    数据源: 直接交易对手库汇总表20241223-更新地域.xlsx(汇总表 468 家 + 历史出库企业 58 家)<br>
-    分类口径: 金融同业(银行/证券/保险/信托/租赁/AMC/金控/基金) · 城投平台(城建/交通/水务/园区/国资平台) · 产业企业(能源/制造/地产/建筑/运输) · 综合集团(多元混业控股)<br>
-    性质口径: 央企(按集团归属判断, 含控股子公司) · 地方国企(默认) · 其他(民企及混合股权)<br>
-    5 家缺注册省企业已按公开信息补全 · 授信额度单位: 亿元 · 内部评级 BB+ 及以下标橙、展望负面标红
+    数据源: 直接交易对手库汇总表20261225-发送.xlsx · 中邮资管中介交易对手库-截至20261223.xlsx(中介库截至 __INTER_UPDATED__)<br>
+    分类口径(直接库): 金融同业(银行/证券/保险/信托/租赁/AMC/金控/基金) · 城投平台(城建/交通/水务/园区/国资平台) · 产业企业(能源/制造/地产/建筑/运输) · 综合集团(多元混业控股)<br>
+    性质口径(直接库): 央企(按集团归属判断, 含控股子公司) · 地方国企(默认) · 其他(民企及混合股权)<br>
+    缺注册省企业已按公开信息补全 · 授信额度单位: 亿元 · 内部评级 BB+ 及以下标橙、展望负面标红<br>
+    中介库: 机构类型按源表口径 · 备注列为源表带出的合作范围/限制说明
   </div>
 </div>
 
 <script>
 var ACTIVE = __ACTIVE__;
 var REMOVED = __REMOVED__;
+var INTERMEDIARY = __INTERMEDIARY__;
 var RATING_ORDER = {"AAA":12,"AA+":11,"AA":10,"AA-":9,"A+":8,"A":7,"A-":6,"BBB+":5,"BBB":4,"BBB-":3,"BB+":2,"BB":1,"B+":0};
 var CAT_COLOR = {"金融同业":"#8b5cf6","城投平台":"#22d3ee","产业企业":"#34d399","综合集团":"#fb923c"};
+var TYPE_COLOR = {"保险资产管理公司":"#8b5cf6","基金管理公司":"#34d399","信托公司":"#22d3ee","证券公司":"#fb923c","证券资产管理公司":"#f0abfc","理财公司":"#7dd3fc","商业银行":"#facc15"};
+var TYPE_ORDER = ["保险资产管理公司","基金管理公司","信托公司","证券公司","商业银行","理财公司","证券资产管理公司"];
 var LOW_INT = 2;
 var curTab = 'active';
 var sortKey = 'seq', sortDir = 1;
@@ -765,6 +839,50 @@ function switchTab(t){
   document.getElementById('wrapActive').style.display=t==='active'?'':'none';
   document.getElementById('wrapRemoved').style.display=t==='removed'?'':'none';
 }
+function switchLib(l){
+  document.getElementById('libDirect').className='lib'+(l==='direct'?' on':'');
+  document.getElementById('libInter').className='lib'+(l==='inter'?' on':'');
+  document.getElementById('viewDirect').style.display=l==='direct'?'':'none';
+  document.getElementById('viewInter').style.display=l==='inter'?'':'none';
+}
+function typeBadge(t){var c=TYPE_COLOR[t]||'#94a3b8';return '<span class="badge" style="color:'+c+';border-color:'+c+'55;background:'+c+'14">'+escapeHtml(t)+'</span>'}
+function typeKeys(){var ks=TYPE_ORDER.filter(function(k){return INTERMEDIARY.some(function(c){return c.type===k})});INTERMEDIARY.forEach(function(c){if(ks.indexOf(c.type)<0)ks.push(c.type)});return ks}
+function renderInterStats(){
+  var types={}; INTERMEDIARY.forEach(function(c){types[c.type]=(types[c.type]||0)+1});
+  var keys=typeKeys();
+  var top=keys.slice().sort(function(a,b){return types[b]-types[a]});
+  document.getElementById('statsInter').innerHTML=
+    statBox('中介对手', INTERMEDIARY.length, '家', '')+
+    statBox('机构类型', keys.length, '类', '')+
+    top.slice(0,3).map(function(k){return statBox(k, types[k], '家', '')}).join('');
+  var bar='', legend='';
+  keys.forEach(function(k){
+    var n=types[k], pct=Math.round(n/INTERMEDIARY.length*1000)/10;
+    bar+='<div style="width:'+pct+'%;background:'+(TYPE_COLOR[k]||'#64748b')+'" title="'+escapeHtml(k)+' '+n+'家"></div>';
+    legend+='<span class="lg"><span class="dot" style="background:'+(TYPE_COLOR[k]||'#64748b')+'"></span>'+escapeHtml(k)+' <b>'+n+'</b>家</span>';
+  });
+  document.getElementById('interPanel').innerHTML=
+    '<div class="cat-title">TYPE BREAKDOWN · 机构类型分布</div>'+
+    '<div class="cat-bar">'+bar+'</div>'+
+    '<div class="cat-legend">'+legend+'</div>';
+}
+function renderInter(){
+  var q=document.getElementById('searchI').value.trim().toLowerCase();
+  var fT=document.getElementById('fType').value;
+  var rows=INTERMEDIARY.filter(function(c){
+    if(q&&c.name.toLowerCase().indexOf(q)<0)return false;
+    if(fT&&c.type!==fT)return false;
+    return true;
+  });
+  var html='<thead><tr><th>序号</th><th>机构类型</th><th>机构名称</th><th>备注</th></tr></thead><tbody>';
+  if(!rows.length)html+='<tr><td colspan="4" class="empty">无匹配结果</td></tr>';
+  rows.forEach(function(c){
+    html+='<tr><td class="mono">'+c.seq+'</td><td>'+typeBadge(c.type)+'</td><td class="name">'+escapeHtml(c.name)+'</td><td class="note">'+escapeHtml(c.note||'—')+'</td></tr>';
+  });
+  html+='</tbody>';
+  document.getElementById('tblInter').innerHTML=html;
+  document.getElementById('cntI').textContent='显示 '+rows.length+' / '+INTERMEDIARY.length+' 家';
+}
 function fillSelect(id,vals,label){
   var sel=document.getElementById(id);
   sel.innerHTML='<option value="">'+label+'</option>';
@@ -773,6 +891,8 @@ function fillSelect(id,vals,label){
 (function init(){
   document.getElementById('nActive').textContent=ACTIVE.length;
   document.getElementById('nRemoved').textContent=REMOVED.length;
+  document.getElementById('nDirect').textContent=ACTIVE.length;
+  document.getElementById('nInter').textContent=INTERMEDIARY.length;
   document.getElementById('btn').addEventListener('click',unlock);
   document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
   var provs=[],exts=[],ints=[],outs=[],anas=[],cats=[],nats=[];
@@ -799,9 +919,12 @@ function fillSelect(id,vals,label){
   fillSelect('fOutlook',outs,'全部展望');
   fillSelect('fNature',nats,'全部性质');
   fillSelect('fAnalyst',anas,'全部分析师');
+  fillSelect('fType',typeKeys(),'全部机构类型');
   ['search','fCat','fProv','fExt','fInt','fOutlook','fNature','fAnalyst'].forEach(function(id){document.getElementById(id).addEventListener('input',renderActive)});
   document.getElementById('search2').addEventListener('input',renderRemoved);
-  renderStats();renderActive();renderRemoved();
+  document.getElementById('searchI').addEventListener('input',renderInter);
+  document.getElementById('fType').addEventListener('input',renderInter);
+  renderStats();renderActive();renderRemoved();renderInterStats();renderInter();
 })();
 </script>
 </body>
@@ -811,9 +934,13 @@ function fillSelect(id,vals,label){
 
 def main():
     active, removed = load()
-    print(f"在库 {len(active)} 家 | 出库 {len(removed)} 家")
+    inter = load_intermediary()
+    print(f"在库 {len(active)} 家 | 出库 {len(removed)} 家 | 中介 {len(inter)} 家")
     total = sum(c["limit"] for c in active if c["limit"] is not None)
     print(f"授信总额 {total} 亿元")
+
+    from collections import Counter as _C
+    print("中介类型:", dict(_C(c["type"] for c in inter)))
 
     from collections import Counter
     cats = Counter(c["cat"] for c in active)
@@ -833,8 +960,10 @@ def main():
 
     html = (HTML_TPL
             .replace("__UPDATED__", UPDATED)
+            .replace("__INTER_UPDATED__", INTER_UPDATED)
             .replace("__ACTIVE__", json.dumps(active, ensure_ascii=False))
-            .replace("__REMOVED__", json.dumps(removed, ensure_ascii=False)))
+            .replace("__REMOVED__", json.dumps(removed, ensure_ascii=False))
+            .replace("__INTERMEDIARY__", json.dumps(inter, ensure_ascii=False)))
     OUT.write_text(html, encoding="utf-8")
     print("已生成", OUT)
 

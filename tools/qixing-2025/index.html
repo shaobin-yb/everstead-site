@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>骑行兴趣小组 · 2025 年度奖励方案｜EVERSTEAD</title>
+<style>
+:root{
+  --bg:#03060c; --panel:rgba(10,20,38,.55);
+  --line:rgba(56,189,248,.16); --line-strong:rgba(56,189,248,.45);
+  --cyan:#22d3ee; --blue:#3b82f6; --violet:#8b5cf6;
+  --green:#34d399; --rose:#f43f5e;
+  --gold:#C6A15B; --gold-bright:#E3C98F;
+  --text:#e2ecf7; --muted:#7d92ad;
+  --glow:0 0 24px rgba(34,211,238,.25); --glow-gold:0 0 24px rgba(198,161,91,.28);
+  --mono:'JetBrains Mono','Cascadia Mono','Consolas','Courier New',ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft YaHei','PingFang SC','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(1100px 600px at 75% -10%, rgba(198,161,91,.13), transparent 60%),
+  radial-gradient(900px 500px at -10% 110%, rgba(59,130,246,.12), transparent 60%),
+  linear-gradient(rgba(198,161,91,.045) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(198,161,91,.045) 1px, transparent 1px), var(--bg);
+  background-size:auto,auto,44px 44px,44px 44px,auto;
+  mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, #000 55%, transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, #000 55%, transparent 100%)}
+.wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 24px 56px}
+.topbar{display:flex;align-items:center;gap:14px;padding:22px 0 0}
+.topbar .logo{width:40px;height:40px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--gold),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#03101f;box-shadow:var(--glow-gold);font-family:var(--mono)}
+.topbar .brand{font-family:var(--mono);font-weight:700;letter-spacing:.28em;font-size:15px}
+.topbar .brand em{font-style:normal;background:linear-gradient(90deg,var(--gold-bright),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.topbar .back{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:rgba(10,20,38,.4);transition:border-color .25s,color .25s}
+.topbar .back:hover{border-color:var(--line-strong);color:var(--cyan)}
+h1{font-size:26px;letter-spacing:.03em;margin:26px 0 6px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold-bright)}
+.sub{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:4px 0 22px;line-height:1.9}
+.sub b{color:var(--gold-bright)}
+h2.sec{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;margin:36px 0 16px;border-bottom:1px solid var(--line);font-size:19px;letter-spacing:.06em}
+h2.sec .no{font-family:var(--mono);font-weight:800;font-size:13px;background:linear-gradient(90deg,var(--gold-bright),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2.sec .hint{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.1em;margin-left:auto;font-family:var(--mono)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 14px;backdrop-filter:blur(10px)}
+.kpi .v{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--gold-bright);line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.kpi .k{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.kpi .k b{color:var(--cyan);font-weight:600}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+thead th{background:#0a1626;color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.08em;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:9px 14px;border-bottom:1px solid rgba(56,189,248,.06);white-space:nowrap}
+tbody tr:hover{background:rgba(14,28,52,.5)}
+td.std{font-weight:600;color:#c3d3e6;border-right:1px solid rgba(56,189,248,.10);white-space:normal;min-width:130px}
+td.nm{font-weight:600}
+td.sc,td.rw,td.ctr{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.sc{color:#b9cbe0}
+td.rw{color:var(--gold-bright);font-weight:700;text-align:right}
+td.ctr{color:var(--muted);text-align:center}
+th.r{text-align:right}
+th.c{text-align:center}
+tr.me{background:rgba(198,161,91,.12)}
+tr.me:hover{background:rgba(198,161,91,.16)}
+tr.me td.nm{color:var(--gold-bright)}
+.you{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;color:#03101f;background:linear-gradient(90deg,var(--gold-bright),var(--gold));border-radius:999px;padding:1px 7px;margin-left:7px;vertical-align:1px}
+.note{border:1px solid rgba(198,161,91,.25);border-radius:12px;background:rgba(198,161,91,.06);padding:14px 18px;font-size:12.5px;color:#c7b998;line-height:1.95;margin-top:16px}
+.note b{color:var(--gold-bright)}
+.filebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px}
+.filebar .fname{font-weight:600;font-size:14px}
+.filebar .fmeta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+.filebar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#03101f;background:linear-gradient(90deg,var(--gold-bright),var(--cyan));border-radius:10px;padding:10px 18px;transition:opacity .2s,transform .12s}
+.btn:hover{opacity:.88}
+.btn:active{transform:scale(.97)}
+.btn.ghost{color:var(--cyan);background:rgba(10,20,38,.4);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--line-strong);opacity:1}
+.foot{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);text-align:center;line-height:2}
+.gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.gate-panel{max-width:400px;width:calc(100% - 48px);text-align:center;border:1px solid var(--line);border-radius:16px;padding:42px 30px;background:var(--panel)}
+.gate-panel .g-ico{font-size:40px;margin-bottom:12px}
+.gate-panel h2{font-size:19px;margin-bottom:8px;letter-spacing:.1em}
+.gate-panel p{font-size:12px;color:var(--muted);margin-bottom:24px;line-height:1.8}
+.gate-panel input{width:100%;padding:11px 14px;font-family:var(--mono);font-size:15px;letter-spacing:.3em;color:var(--text);background:rgba(3,6,12,.6);border:1px solid var(--line);border-radius:10px;outline:none;text-align:center}
+.gate-panel input:focus{border-color:var(--gold)}
+.gate-panel button{margin-top:14px;width:100%;padding:11px;font-size:13px;font-weight:600;letter-spacing:.2em;color:#03101f;cursor:pointer;background:linear-gradient(90deg,var(--gold-bright),var(--cyan));border:none;border-radius:10px}
+.gate-err{display:none;margin-top:12px;font-size:12px;color:var(--rose)}
+.gate-err.on{display:block}
+@media print{.gate,.bg-grid,.topbar .back{display:none!important}}
+</style>
+<script>
+var _hmt=_hmt||[];
+(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?1d958a32a6588643ee6e67da344c7693";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();
+</script>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="gate" id="gate">
+  <div class="gate-panel">
+    <div class="g-ico">🔒</div>
+    <h2>骑行兴趣小组 · 2025 奖励方案</h2>
+    <p>私人资料 · 请输入访问密码</p>
+    <input type="password" id="pw" placeholder="••••••" autocomplete="off" inputmode="numeric">
+    <button id="btn" type="button">解 锁</button>
+    <div class="gate-err" id="gerr">密码不对, 再试一次</div>
+  </div>
+</div>
+
+<div class="wrap" id="main" style="display:none">
+  <div class="topbar">
+    <div class="logo">E</div>
+    <div class="brand">EVERSTEAD <em>PRIVATE</em></div>
+    <a class="back" href="../../private.html">← 私人专区</a>
+  </div>
+
+  <h1>骑行兴趣小组 · <em>2025 年度奖励方案</em></h1>
+  <div class="sub">原文件：2025年累计骑行活动奖励方案.pdf（3 页 · 180 KB）· 收录 <b>2026-12-30</b> · 表格逐字录自原文</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">29<small>人</small></div><div class="k">累计骑行里程奖获奖</div></div>
+    <div class="kpi"><div class="v">19,930<small>元</small></div><div class="k">奖励合计（里程 19,330 + 单项 600）</div></div>
+    <div class="kpi"><div class="v">4,572<small>km</small></div><div class="k">王少斌 有效成绩 · 实际奖励 <b>¥1,950</b></div></div>
+    <div class="kpi"><div class="v">6<small>档</small></div><div class="k">累计里程奖励区间（超过 4500 至 200 公里）</div></div>
+  </div>
+
+  <h2 class="sec"><span class="no">01</span>骑行单项奖励方案<span class="hint">6 项 · 各 ¥100</span></h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>奖项</th><th>获奖人员</th><th>成绩</th><th class="r">奖励金额（元）</th></tr></thead>
+      <tbody>
+        <tr><td>最佳骑行照片</td><td class="nm">刘磊</td><td>投票第一</td><td class="rw">100</td></tr>
+        <tr><td>单日最长里程（男）</td><td class="nm">刘磊</td><td>218.73km</td><td class="rw">100</td></tr>
+        <tr><td>单日最长里程（女）</td><td class="nm">周媛</td><td>81.98km</td><td class="rw">100</td></tr>
+        <tr><td>最多点赞次数</td><td class="nm">周媛</td><td>314个赞</td><td class="rw">100</td></tr>
+        <tr><td>最长骑行天数（男）</td><td class="nm">章晓东</td><td>255天</td><td class="rw">100</td></tr>
+        <tr><td>最长骑行天数（女）</td><td class="nm">王润梦</td><td>176天</td><td class="rw">100</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="sec"><span class="no">02</span>累计骑行里程活动奖励方案<span class="hint">29 人 · ¥19,330</span></h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th>标准</th><th>姓名</th><th>有效成绩（公里）</th><th class="c">奖励上限</th><th class="c">等差调节</th><th class="r">调整后实际奖励</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="std" rowspan="7">累计骑行超过4500公里</td><td class="nm">何坤</td><td class="sc">4703</td><td class="ctr" rowspan="7">2000</td><td class="ctr" rowspan="7">50</td><td class="rw">2000</td></tr>
+        <tr class="me"><td class="nm">王少斌<span class="you">本人</span></td><td class="sc">4572</td><td class="rw">1950</td></tr>
+        <tr><td class="nm">杨大伟</td><td class="sc">4551</td><td class="rw">1900</td></tr>
+        <tr><td class="nm">杨光</td><td class="sc">4537</td><td class="rw">1850</td></tr>
+        <tr><td class="nm">韩成曦</td><td class="sc">4511</td><td class="rw">1800</td></tr>
+        <tr><td class="nm">付宇堃</td><td class="sc">4507</td><td class="rw">1750</td></tr>
+        <tr><td class="nm">刘磊</td><td class="sc">4502</td><td class="rw">1700</td></tr>
+
+        <tr><td class="std">累计骑行超过3500公里</td><td class="nm">章晓东</td><td class="sc">3710*</td><td class="ctr">1200</td><td class="ctr">40</td><td class="rw">1200</td></tr>
+
+        <tr><td class="std" rowspan="5">累计骑行超过2200公里</td><td class="nm">刘伟强</td><td class="sc">2664</td><td class="ctr" rowspan="5">700</td><td class="ctr" rowspan="5">30</td><td class="rw">700</td></tr>
+        <tr><td class="nm">张博洋</td><td class="sc">2398+</td><td class="rw">670</td></tr>
+        <tr><td class="nm">王润梦</td><td class="sc">2395+</td><td class="rw">640</td></tr>
+        <tr><td class="nm">周媛</td><td class="sc">2370+</td><td class="rw">610</td></tr>
+        <tr><td class="nm">冯慧琛</td><td class="sc">2280</td><td class="rw">580</td></tr>
+
+        <tr><td class="std" rowspan="3">累计骑行超过1200公里</td><td class="nm">王尊</td><td class="sc">2190*</td><td class="ctr" rowspan="3">300</td><td class="ctr" rowspan="3">20</td><td class="rw">300</td></tr>
+        <tr><td class="nm">熊迎</td><td class="sc">2005</td><td class="rw">280</td></tr>
+        <tr><td class="nm">翁一鹤</td><td class="sc">1835</td><td class="rw">260</td></tr>
+
+        <tr><td class="std" rowspan="7">累计骑行超过500公里</td><td class="nm">金国强</td><td class="sc">1075*</td><td class="ctr" rowspan="7">150</td><td class="ctr" rowspan="7">10</td><td class="rw">150</td></tr>
+        <tr><td class="nm">曹懿</td><td class="sc">970*</td><td class="rw">140</td></tr>
+        <tr><td class="nm">李乔</td><td class="sc">848</td><td class="rw">130</td></tr>
+        <tr><td class="nm">胡美格</td><td class="sc">724</td><td class="rw">120</td></tr>
+        <tr><td class="nm">赵荻</td><td class="sc">700+</td><td class="rw">110</td></tr>
+        <tr><td class="nm">李柯宏</td><td class="sc">655</td><td class="rw">100</td></tr>
+        <tr><td class="nm">赵思超</td><td class="sc">573</td><td class="rw">90</td></tr>
+
+        <tr><td class="std" rowspan="6">累计骑行超过200公里</td><td class="nm">庞喆</td><td class="sc">487+</td><td class="ctr" rowspan="6">50</td><td class="ctr" rowspan="6">0</td><td class="rw">50</td></tr>
+        <tr><td class="nm">骆诗影</td><td class="sc">412+</td><td class="rw">50</td></tr>
+        <tr><td class="nm">李猛</td><td class="sc">300*</td><td class="rw">50</td></tr>
+        <tr><td class="nm">石骏野</td><td class="sc">262</td><td class="rw">50</td></tr>
+        <tr><td class="nm">范谦</td><td class="sc">215</td><td class="rw">50</td></tr>
+        <tr><td class="nm">时波</td><td class="sc">214</td><td class="rw">50</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>备注（原文照录）</b><br>
+    1. 对于非工作日骑行里程占比不足20%的，以非工作日骑行里程除以0.2后的值作为有效里程，已标*；<br>
+    2. 女生累计达标里程为标准里程的0.7，已换算，已标+；<br>
+    3. 为鼓励大家更多骑行，引入排名机制，在同一奖励区间内奖励金额将根据排名情况等差分布。
+  </div>
+
+  <h2 class="sec"><span class="no">03</span>原文件<span class="hint">PDF · 3 页 · 180 KB</span></h2>
+  <div class="filebar">
+    <div>
+      <div class="fname">2025年累计骑行活动奖励方案.pdf</div>
+      <div class="fmeta">原件存档 · 3 页（三页内容相同）</div>
+    </div>
+    <div class="sp"></div>
+    <a class="btn" href="2025年累计骑行活动奖励方案.pdf" download>⬇ 下载原文件</a>
+    <a class="btn ghost" href="2025年累计骑行活动奖励方案.pdf" target="_blank" rel="noopener">浏览器打开</a>
+  </div>
+
+  <div class="foot">EVERSTEAD · 私人专区 · 骑行奖励方案存档 · 2026-12-30</div>
+</div>
+
+<script>
+var PASSWORD_HASH = "a68afcaa33dc88de7217371b041b422543aa16e2958365dde8112487475e37cd";
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var mp=Math.pow,mw=mp(2,32),r="",w=[],bl=ascii.length*8;
+  var h=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],pc=k.length,ic={};
+  for(var c=2;pc<64;c++){if(!ic[c]){for(var i=0;i<313;i+=c)ic[i]=c;h[pc]=mp(c,.5)*mw|0;k[pc++]=mp(c,1/3)*mw|0;}}
+  ascii+="\x80";while(ascii.length%64-56)ascii+="\x00";
+  for(var i=0;i<ascii.length;i++){var j=ascii.charCodeAt(i);if(j>>8)return "";w[i>>2]|=j<<((3-i)%4)*8;}
+  w[w.length]=bl/mw|0;w[w.length]=bl;
+  for(var j=0;j<w.length;){var ww=w.slice(j,j+=16),oh=h;h=h.slice(0,8);
+    for(var i=0;i<64;i++){var w15=ww[i-15],w2=ww[i-2],a=h[0],e=h[4];
+      var t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^(~e&h[6]))+k[i]+(ww[i]=(i<16)?ww[i]:(ww[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+ww[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+      h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0;}
+    for(var i=0;i<8;i++)h[i]=(h[i]+oh[i])|0;}
+  for(var i=0;i<8;i++)for(var j=3;j+1;j--){var b=(h[i]>>(j*8))&255;r+=((b<16)?0:"")+b.toString(16);}
+  return r;
+}
+function openGate(){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('main').style.display='block';
+  try{sessionStorage.setItem('private_ok','1');}catch(e){}
+}
+function tryUnlock(){
+  var inp=document.getElementById('pw'), v=inp.value;
+  if(sha256(v)===PASSWORD_HASH){
+    try{sessionStorage.setItem('private_pw',v);}catch(e){}
+    openGate();
+  }else{
+    document.getElementById('gerr').classList.add('on');
+    inp.value=''; inp.focus();
+  }
+}
+document.getElementById('btn').addEventListener('click',tryUnlock);
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryUnlock();});
+if(sessionStorage.getItem('private_ok')==='1'){openGate();}
+</script>
+<script src="../../nav-fab.js"></script>
+<!-- td-private-sso --><script>(function(){try{
+var ok=localStorage.getItem('private_ok'),until=+(localStorage.getItem('private_until')||0),pw=localStorage.getItem('private_pw');
+if(ok!=='1'||!pw||(until&&Date.now()>until))return;
+try{sessionStorage.setItem('private_ok','1');sessionStorage.setItem('private_pw',pw);}catch(e){}
+function fill(){var i=document.querySelector('input[type=password]');if(!i)return;
+if(i.value!==pw){i.value=pw;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));}
+var root=i.closest('form,div,body')||document,b=root.querySelectorAll('button,a[role=button],input[type=button],input[type=submit]'),hit=null;
+for(var k=0;k<b.length;k++){var t=(b[k].textContent||b[k].value||'').replace(/\s+/g,'');if(/解锁|进入|确定|提交|打开/.test(t)){hit=b[k];break;}}
+if(hit){hit.click();}else{i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(fill,0);setTimeout(fill,300);});}
+else{setTimeout(fill,0);setTimeout(fill,300);}
+}catch(e){}})();</script>
+</body>
+</html>

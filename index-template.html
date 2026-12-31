@@ -724,10 +724,10 @@ a{text-decoration:none;color:inherit}
         <div class="aic-k">等效人工工时</div>
         <div class="aic-n">小时 ≈ {{AI_DAYS}} 个工作日</div>
       </div>
-      <div class="aic" title="来源: .claude/scheduled-tasks">
+      <div class="aic" title="来源: stats/automations.json（MCP 调度器 + Windows 计划任务，含历史上已停用/一次性任务）">
         <div class="aic-v" data-count="{{AI_TASKS}}">0</div>
-        <div class="aic-k">定时任务全自动</div>
-        <div class="aic-n">项 · 无需人工触发</div>
+        <div class="aic-k">自动化任务(含历史)</div>
+        <div class="aic-n">项 · {{AI_TASKS_ACTIVE}} 项运行中 · 无需人工触发</div>
       </div>
     </div>
   </section>

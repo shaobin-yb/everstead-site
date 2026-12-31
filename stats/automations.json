@@ -1,0 +1,31 @@
+{
+  "updated": "2027-01-01",
+  "note": "2026 年 AI 自动化任务全量清单（含历史上运行过、现已停用/一次性完成的任务）。来源：① ~/.claude/scheduled-tasks 调度器目录（MCP 定时任务）；② Windows 任务计划程序中实际注册的自建任务。计数单位 = 1 条调度器注册任务。",
+  "items": [
+    {"name": "client-radar-daily", "kind": "MCP 定时任务", "freq": "每日 08:28", "status": "运行中", "desc": "客户情报雷达：巨潮公告抓取 → PDF 解析 → 报告 → 站点同步"},
+    {"name": "product-nav-daily", "kind": "MCP 定时任务", "freq": "每日 10:10", "status": "运行中", "desc": "三支产品净值更新 → 一页通 / nav-data.json"},
+    {"name": "daily-market-briefing", "kind": "MCP 定时任务", "freq": "工作日 15:34", "status": "运行中", "desc": "每日收盘简报 + 板块涨跌榜 + 板块面板重建"},
+    {"name": "cockpit-daily", "kind": "MCP 定时任务", "freq": "工作日 16:47", "status": "运行中", "desc": "资管投研驾驶舱每日数据组装"},
+    {"name": "token-usage-daily", "kind": "MCP 定时任务", "freq": "每日 18:07", "status": "运行中", "desc": "Token 用量展板每日刷新"},
+    {"name": "weekly-baby-prep", "kind": "MCP 定时任务", "freq": "每周一 09:03", "status": "已完成", "desc": "孕期待办每周提醒（预产期 2026-10-13，10-20 已生产）"},
+    {"name": "cert-watch-everstead", "kind": "MCP 定时任务", "freq": "每 30 分钟", "status": "已完成", "desc": "everstead.cn HTTPS 证书签发监控，签好自动开强制 HTTPS"},
+    {"name": "xiaoxi-b-video-cool-transitions", "kind": "MCP 定时任务", "freq": "一次性", "status": "已完成", "desc": "「小七满月」B 版手账视频花式转场自动渲染"},
+    {"name": "TiedanMealReminder", "kind": "Windows 计划任务", "freq": "每日 08:00", "status": "运行中", "desc": "每日餐食提醒（餐单推送给媳妇）"},
+    {"name": "铁蛋餐食提醒", "kind": "Windows 计划任务", "freq": "每日 08:00", "status": "已停用", "desc": "餐食提醒首版（被 TiedanMealReminder 取代）"},
+    {"name": "TiedanNavDaily", "kind": "Windows 计划任务", "freq": "工作日 09:00", "status": "运行中", "desc": "产品净值每日更新（Windows 侧 daily_nav_update.py）"},
+    {"name": "TiedanRadarFinish", "kind": "Windows 计划任务", "freq": "一次性", "status": "已完成", "desc": "雷达看门狗：公告抓取完成后自动续跑解析 / 报告"},
+    {"name": "TiedanRadarCatchup", "kind": "Windows 计划任务", "freq": "一次性", "status": "已完成", "desc": "雷达断档补跑（2026-11-24）"},
+    {"name": "TiedanRadarOnce", "kind": "Windows 计划任务", "freq": "一次性", "status": "已完成", "desc": "雷达一次性补跑（2026-11-25）"},
+    {"name": "TiedanExamReminder", "kind": "Windows 计划任务", "freq": "每周一、四 09:07", "status": "运行中", "desc": "期货 / 基金从业考试报名公告监控 → 企业微信推送"},
+    {"name": "TiedanWeixinInbox", "kind": "Windows 计划任务", "freq": "每 5 分钟", "status": "运行中", "desc": "微信收消息监听（inbox 轮询）"},
+    {"name": "TiedanFeishuBridge", "kind": "Windows 计划任务", "freq": "登录触发", "status": "已停用", "desc": "飞书桥：老板 ↔ 铁蛋消息通道（2026-11-30 停用）"},
+    {"name": "Tiedan_JimengDailyCredits", "kind": "Windows 计划任务", "freq": "每日 09:07", "status": "已停用", "desc": "即梦每日积分自动领取"},
+    {"name": "Tiedan_WorkBuddyDailyCredits", "kind": "Windows 计划任务", "freq": "每日 09:12", "status": "已停用", "desc": "WorkBuddy 每日 100 积分自动领取"},
+    {"name": "小米云共享相册_15天同步", "kind": "Windows 计划任务", "freq": "每 15 天", "status": "运行中", "desc": "小米云相册新照片 → 家庭共享相册 + 百日成长墙"},
+    {"name": "UURemoteIdleLaunch", "kind": "Windows 计划任务", "freq": "空闲触发", "status": "已停用", "desc": "离开电脑自动启动 UU 远程"},
+    {"name": "DSH-Nightly-Run", "kind": "Windows 计划任务", "freq": "每日 23:30", "status": "运行中", "desc": "钢蛋夜间任务执行器（夜间队列无人值守跑）"},
+    {"name": "EversteadStockLabDaily", "kind": "Windows 计划任务", "freq": "每日 15:40", "status": "运行中", "desc": "Stock Lab 每日数据更新"},
+    {"name": "钢蛋-Obsidian变动监听", "kind": "Windows 计划任务", "freq": "常驻", "status": "运行中", "desc": "Obsidian 库变动监听"},
+    {"name": "钢蛋记忆库-Obsidian同步", "kind": "Windows 计划任务", "freq": "每 30 分钟", "status": "运行中", "desc": "钢蛋记忆库 ↔ Obsidian 同步"}
+  ]
+}

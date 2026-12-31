@@ -56,13 +56,23 @@ def ai_metrics() -> dict:
     out["hours"] = int(round(mins / 60.0))
     out["days"] = int(round(out["hours"] / float(WORKDAY_HOURS)))
 
-    # ③ 工作类定时任务数(排除家庭类)
-    HOME_TASKS = {"weekly-baby-prep"}
-    tdir = Path.home() / ".claude" / "scheduled-tasks"
-    if tdir.exists():
-        out["tasks"] = sum(1 for d in tdir.iterdir()
-                           if d.is_dir() and d.name not in HOME_TASKS
-                           and (d / "SKILL.md").exists())
+    # ③ 自动化任务数 — 全量历史口径(2027-01-01 老板: 历史上自动化过的都算上)
+    #    清单 stats/automations.json = MCP 调度器目录 + Windows 计划任务注册项
+    #    (含已停用/一次性完成的任务)。读不到回退旧口径: 调度器目录数。
+    out["tasks_active"] = 0
+    inv = Path(__file__).parent / "stats" / "automations.json"
+    try:
+        items = json.loads(inv.read_text(encoding="utf-8"))["items"]
+        out["tasks"] = len(items)
+        out["tasks_active"] = sum(1 for it in items if it.get("status") == "运行中")
+    except Exception as e:
+        print("[warn] 读自动化清单失败: %s" % e)
+        HOME_TASKS = {"weekly-baby-prep"}
+        tdir = Path.home() / ".claude" / "scheduled-tasks"
+        if tdir.exists():
+            out["tasks"] = sum(1 for d in tdir.iterdir()
+                               if d.is_dir() and d.name not in HOME_TASKS
+                               and (d / "SKILL.md").exists())
     return out
 
 
@@ -79,8 +89,8 @@ ROOT_ARTIFACTS = [
      "红利质量 / 价值1号 / 玖泰1号 · 净值与收益指标 · 每日更新", "报告"),
     ("产品持仓池", "holdings.html", "2026-12-11", "📦", "report",
      "中邮价值1号(前10大集中度51.19%) + 红利质量(24.47%) · 2026-12-11估值表Top10名单 · 与红利/深度观察池重叠标记", "报告"),
-    ("上市公司购买理财产品情况", "上市公司购买理财产品情况.html", "2026-11-23", "📊", "report",
-     "上市公司闲置资金理财公告全景统计 · 近14个月 14,769 条", "报告"),
+    ("上市公司购买理财产品情况", "上市公司购买理财产品情况.html", "2027-01-01", "📊", "report",
+     "上市公司闲置资金理财公告全景统计 · 2025-09-17 ~ 2027-01-01 共 16,195 条", "报告"),
     ("资产负债管理办法概念梳理", "保险公司资产负债管理办法-概念梳理.html", "2026-09-09", "📖", "report",
      "新规学习页 · 12张概念卡 + 人身险4项/财险3项监管指标扫盲 + IFRS9/17 + 产品化映射", "报告"),
 
@@ -633,8 +643,12 @@ def build_index(reports: list) -> None:
     report_n = cat_n("报告")
     radar_n  = cat_n("驾驶舱", ("radar",))
     tool_n   = cat_n("工具") + cat_n("驾驶舱", ("cockpit",))  # 与筛选行"工具"口径一致
+    # 最近更新日期: 静态卡片日期 + 动态数据日期(净值/驾驶舱/雷达/简报/知识库)取最大
     last_date = max(
         [a[2] for a in ROOT_ARTIFACTS if a[4] != "lan" and a[2] and exists(a[1])]
+        + [d for d in (nav_latest_date(), cockpit_data_date(), radar_scan_date(),
+                       briefing_date(latest_briefing_text) if latest_briefing_text else "",
+                       kb_date) if d]
     )
 
     # 行业板块跟踪面板(独立片段, build_board_panel.py 生成数据后由 publish 注入)
@@ -670,6 +684,7 @@ def build_index(reports: list) -> None:
                 .replace("{{AI_HOURS}}", str(ai['hours']))
                 .replace("{{AI_DAYS}}", str(ai['days']))
                 .replace("{{AI_TASKS}}", str(ai["tasks"]))
+                .replace("{{AI_TASKS_ACTIVE}}", str(ai.get("tasks_active", 0)))
                 .replace("{{AI_RANGE}}", ai["range"]))
     (SITE / "index.html").write_text(html, encoding="utf-8")
     print(f"[build] index.html ({total} 个成果卡片, 最近更新 {last_date})")

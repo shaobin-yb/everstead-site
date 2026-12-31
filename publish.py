@@ -404,7 +404,7 @@ def build_briefing_archive() -> None:
                 f'<a class="back" href="../index.html">← 稳稳回报展示平台</a>'
                 f'<h1>{date} A股收评</h1>{body}</body></html>')
         (md.with_suffix(".html")).write_text(html, encoding="utf-8")
-        entries.append((date, md.name, title))
+        entries.append((date, md.with_suffix(".html").name, title))
         print(f"[build] 简报 {md.name} → html")
     items = "".join(
         f'<li><a href="archive/{name}"><span class="d">{date}</span>{title}</a></li>'
